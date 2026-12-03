@@ -812,7 +812,7 @@ setup_spec_antora pageMap $(JSPAGEMAP) $(PYPAGEMAP): xrefMap $(JSAPIMAP) spec_na
 #   {chapters} and {generated} attributes used in openxr.adoc must be
 #   turned into hardcoded paths in the pages/ directory.
 SPECNAV = antora/openxr/modules/ROOT/nav.adoc
-spec_nav_antora: $(SPECSRC)
+spec_nav_antora: $(SPECSRC) $(ATTRIBFILE) $(METADIR)/extinc
 	#@ Probably needs edits for OpenXR directory structure - can't just get rid of the attribute name
 	cat $(SPECSRC) | \
 	    sed -n '/tag::antora-openxr-nav/,/end::antora-openxr-nav/p' | \
@@ -820,6 +820,8 @@ spec_nav_antora: $(SPECSRC)
 	    tr -d '{}' | \
 	    sed -e 's#include::#* xref:#' \
 		-e 's#chapters/#sources/chapters/#' > $(SPECNAV)
+	$(QUIET)$(PYTHON) $(SCRIPTS)/antora-nav-extensions.py \
+	    -nav $(SPECNAV) -attribs $(ATTRIBFILE) -metadir $(METADIR)
 
 #TODO
 #TODO# Generate Antora refpages module content by extraction from rewritten
