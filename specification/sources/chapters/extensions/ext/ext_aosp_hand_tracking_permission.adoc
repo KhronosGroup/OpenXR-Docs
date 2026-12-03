@@ -39,7 +39,7 @@ runtimes on AOSP-derived platforms.
 
 If a runtime enumerates apiext:XR_EXT_aosp_hand_tracking_permission in
 flink:xrEnumerateInstanceExtensionProperties, the runtime must: accept the
-permission named <<org.khronos.openxr.permission.ACCESS_DETAILED_HAND_DATA,
+permission named <<#org.khronos.openxr.permission.ACCESS_DETAILED_HAND_DATA,
 `org.khronos.openxr.permission.ACCESS_DETAILED_HAND_DATA`>> as described in
 this extension.
 
@@ -53,6 +53,7 @@ This extension relates to at least the following other extensions:
 
 ==== Permission
 
+[[org.khronos.openxr.permission.ACCESS_DETAILED_HAND_DATA]]
 [open,refpage='org.khronos.openxr.permission.ACCESS_DETAILED_HAND_DATA',type='freeform',desc='Platform permission string for detailed hand tracking.',xrefs='XrSystemHandTrackingPropertiesEXT xrGetSystemProperties']
 --
 Hand tracking data has the potential to be detailed and therefore privacy
@@ -209,6 +210,7 @@ An installable runtime must: not define this permission.
 
 ==== Feature
 
+[[org.khronos.openxr.detailed_hand_data]]
 [open,refpage='org.khronos.openxr.detailed_hand_data',type='freeform',desc='AOSP feature string for detailed hand tracking.',xrefs='XrSystemHandTrackingPropertiesEXT xrGetSystemProperties']
 --
 To allow application storefronts to detect application characteristics to
