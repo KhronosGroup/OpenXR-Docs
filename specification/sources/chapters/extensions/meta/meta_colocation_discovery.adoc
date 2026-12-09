@@ -515,9 +515,9 @@ slink:XrEventDataStartColocationDiscoveryCompleteMETA::pname:result field to
 ename:XR_COLOCATION_DISCOVERY_ALREADY_DISCOVERING_META.
 
 See
-<<XR_META_colocation_discovery-advertisement-normal, Advertisement Process - Normal>>
+<<XR_META_colocation_discovery-discovery-normal, Discovery Process>>
 and
-<<XR_META_colocation_discovery-advertisement-runtime-stop, Advertisement Process - Runtime Stop>>
+<<XR_META_colocation_discovery-discovery-runtime-stop, Discovery Process Stopped Early>>
 for sample flows incorporating use of flink:xrStartColocationDiscoveryMETA.
 
 include::{generated}/validity/protos/xrStartColocationDiscoveryMETA.adoc[]
@@ -612,9 +612,9 @@ slink:XrEventDataStartColocationAdvertisementCompleteMETA::pname:advertisementUu
 on the advertising device.
 
 See
-<<XR_META_colocation_discovery-advertisement-normal, Advertisement Process - Normal>>
+<<XR_META_colocation_discovery-discovery-normal, Discovery Process>>
 and
-<<XR_META_colocation_discovery-advertisement-runtime-stop, Advertisement Process - Runtime Stop>>
+<<XR_META_colocation_discovery-discovery-runtime-stop, Discovery Process Stopped Early>>
 for sample flows that show how
 slink:XrEventDataColocationDiscoveryResultMETA is used.
 
@@ -658,9 +658,9 @@ When the slink:XrSession is destroyed, the runtime must: stop all active
 advertisements started from the same slink:XrSession.
 
 See
-<<XR_META_colocation_discovery-advertisement-normal, Advertisement Process - Normal>>
+<<XR_META_colocation_discovery-discovery-normal, Discovery Process>>
 and
-<<XR_META_colocation_discovery-advertisement-runtime-stop, Advertisement Process - Runtime Stop>>
+<<XR_META_colocation_discovery-discovery-runtime-stop, Discovery Process Stopped Early>>
 for sample flows that show how
 slink:XrEventDataColocationDiscoveryCompleteMETA is used.
 
@@ -723,7 +723,7 @@ slink:XrEventDataStopColocationDiscoveryCompleteMETA::pname:result field to
 an appropriate error code instead of ename:XR_SUCCESS.
 
 See
-<<XR_META_colocation_discovery-advertisement-normal, Advertisement Process - Normal>>
+<<XR_META_colocation_discovery-discovery-normal, Discovery Process>>
 for a sample flow incorporating use of flink:xrStopColocationDiscoveryMETA.
 
 include::{generated}/validity/protos/xrStopColocationDiscoveryMETA.adoc[]
