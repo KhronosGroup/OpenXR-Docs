@@ -513,8 +513,8 @@ environment texture data, the application must:
 * Ensure the allocated buffers have a size of at least
   pname:cubemapFaceBufferSize bytes per face.
 * Set pname:cubemapFaceBufferSize to the total data size per face,
-  calculated as: [source] faceSize = resolutionWidth × resolutionHeight ×
-  bytesPerPixel where resolutionWidth and resolutionHeight are derived from
+  calculated as: [eq]#faceSize = resolutionWidth {times} resolutionHeight {times}
+  bytesPerPixel# where resolutionWidth and resolutionHeight are derived from
   the active elink:XrEnvironmentTextureResolutionBD, and bytesPerPixel is
   defined by elink:XrEnvironmentTexturePixelFormatBD.
 
@@ -530,7 +530,7 @@ and the runtime must:
   elink:XrEnvironmentTexturePixelFormatBD, and as illustrated in
   <<fig-cubemap-buffer-layout>>.
 
-[#fig-cubemap-buffer-layout]
+[[fig-cubemap-buffer-layout]]
 .Cubemap face buffer layout
 image::images/bd_spatial_light_estimation_cube_texture_buffer_layout.svg[opts="inline", align="center", title="Cubemap face buffer layout"]
 

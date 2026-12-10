@@ -86,12 +86,12 @@ general circumstances: normal use and the case where the runtime stops
 advertisement before the application requests it.
 
 .XR_META_colocation_discovery Advertisement Process - Normal
-[#XR_META_colocation_discovery-advertisement-normal]
-image::images/XR_META_colocation_discovery-advertisement-normal.svg["Typical Advertisement Process", opts=inline, align="center"]
+[[XR_META_colocation_discovery-advertisement-normal]]
+image::images/XR_META_colocation_discovery-advertisement-normal.svg["Typical Advertisement Process", opts="inline", align="center"]
 
 .XR_META_colocation_discovery Advertisement Process - runtime needs to stop advertisement
-[#XR_META_colocation_discovery-advertisement-runtime-stop]
-image::images/XR_META_colocation_discovery-advertisement-runtime-stop.svg["Advertisement Process Stopped Early", opts=inline, align="center"]
+[[XR_META_colocation_discovery-advertisement-runtime-stop]]
+image::images/XR_META_colocation_discovery-advertisement-runtime-stop.svg["Advertisement Process Stopped Early", opts="inline", align="center"]
 
 [open,refpage='xrStartColocationAdvertisementMETA',type='protos',desc='Start colocation visibility',xrefs='XrEventDataStartColocationAdvertisementCompleteMETA']
 --
@@ -152,18 +152,12 @@ corresponding completion event, the runtime must: set the
 slink:XrEventDataStartColocationAdvertisementCompleteMETA::pname:result
 field to an appropriate error code instead of ename:XR_SUCCESS.
 
-ifndef::doctype-manpage[]
-// These links break when extracted to a manpage without additional magic
-
 See
-xref:openxr.adoc#XR_META_colocation_discovery-advertisement-normal[xrefstyle=short]
+<<XR_META_colocation_discovery-advertisement-normal, Advertisement Process - Normal>>
 and
-xref:openxr.adoc#XR_META_colocation_discovery-advertisement-runtime-stop[xrefstyle=short]
+<<XR_META_colocation_discovery-advertisement-runtime-stop, Advertisement Process - Runtime Stop>>
 for sample flows incorporating use of
 flink:xrStartColocationAdvertisementMETA.
-
-endif::doctype-manpage[]
-
 
 include::{generated}/validity/protos/xrStartColocationAdvertisementMETA.adoc[]
 --
@@ -291,16 +285,12 @@ event.
 When the slink:XrSession is destroyed, the runtime must: stop all active
 advertisements started from the same slink:XrSession.
 
-ifndef::doctype-manpage[]
-// These links break when extracted to a manpage without additional magic
-
-See xref:XR_META_colocation_discovery-advertisement-normal[xrefstyle=short]
+See
+<<XR_META_colocation_discovery-advertisement-normal, Advertisement Process - Normal>>
 and
-xref:XR_META_colocation_discovery-advertisement-runtime-stop[xrefstyle=short]
+<<XR_META_colocation_discovery-advertisement-runtime-stop, Advertisement Process - Runtime Stop>>
 for sample flows that show how
 slink:XrEventDataColocationAdvertisementCompleteMETA is used.
-
-endif::doctype-manpage[]
 
 include::{generated}/validity/structs/XrEventDataColocationAdvertisementCompleteMETA.adoc[]
 --
@@ -360,14 +350,10 @@ corresponding completion event, the runtime must: set the
 slink:XrEventDataStopColocationAdvertisementCompleteMETA::pname:result field
 to an appropriate error code instead of ename:XR_SUCCESS.
 
-ifndef::doctype-manpage[]
-// These links break when extracted to a manpage without additional magic
-
-See xref:XR_META_colocation_discovery-advertisement-normal[xrefstyle=short]
+See
+<<XR_META_colocation_discovery-advertisement-normal, Advertisement Process - Normal>>
 for a sample flow incorporating use of
 flink:xrStopColocationAdvertisementMETA.
-
-endif::doctype-manpage[]
 
 include::{generated}/validity/protos/xrStopColocationAdvertisementMETA.adoc[]
 --
@@ -448,12 +434,12 @@ circumstances: normal use and the case where the runtime stops discovery
 before the application requests it.
 
 .XR_META_colocation_discovery Discovery Process - Normal
-[#XR_META_colocation_discovery-discovery-normal]
-image::images/XR_META_colocation_discovery-discovery-normal.svg["Typical Discovery Process",opts=inline, align="center"]
+[[XR_META_colocation_discovery-discovery-normal]]
+image::images/XR_META_colocation_discovery-discovery-normal.svg["Typical Discovery Process",opts="inline", align="center"]
 
 .XR_META_colocation_discovery Discovery Process - runtime needs to stop discovery
-[#XR_META_colocation_discovery-discovery-runtime-stop]
-image::images/XR_META_colocation_discovery-discovery-runtime-stop.svg["Discovery Process Stopped Early", opts=inline, align="center"]
+[[XR_META_colocation_discovery-discovery-runtime-stop]]
+image::images/XR_META_colocation_discovery-discovery-runtime-stop.svg["Discovery Process Stopped Early", opts="inline", align="center"]
 
 [open,refpage='xrStartColocationDiscoveryMETA',type='protos',desc='Start colocation discovery',xrefs='XrEventDataStartColocationDiscoveryCompleteMETA']
 --
@@ -528,14 +514,11 @@ corresponding completion event, the runtime must: set the
 slink:XrEventDataStartColocationDiscoveryCompleteMETA::pname:result field to
 ename:XR_COLOCATION_DISCOVERY_ALREADY_DISCOVERING_META.
 
-ifndef::doctype-manpage[]
-// These links break when extracted to a manpage without additional magic
-
-See xref:XR_META_colocation_discovery-discovery-normal[xrefstyle=short] and
-xref:XR_META_colocation_discovery-discovery-runtime-stop[xrefstyle=short]
+See
+<<XR_META_colocation_discovery-discovery-normal, Discovery Process>>
+and
+<<XR_META_colocation_discovery-discovery-runtime-stop, Discovery Process Stopped Early>>
 for sample flows incorporating use of flink:xrStartColocationDiscoveryMETA.
-
-endif::doctype-manpage[]
 
 include::{generated}/validity/protos/xrStartColocationDiscoveryMETA.adoc[]
 --
@@ -628,15 +611,12 @@ The value of pname:advertisementUuid matches the value returned in
 slink:XrEventDataStartColocationAdvertisementCompleteMETA::pname:advertisementUuid
 on the advertising device.
 
-ifndef::doctype-manpage[]
-// These links break when extracted to a manpage without additional magic
-
-See xref:XR_META_colocation_discovery-discovery-normal[xrefstyle=short] and
-xref:XR_META_colocation_discovery-discovery-runtime-stop[xrefstyle=short]
+See
+<<XR_META_colocation_discovery-discovery-normal, Discovery Process>>
+and
+<<XR_META_colocation_discovery-discovery-runtime-stop, Discovery Process Stopped Early>>
 for sample flows that show how
 slink:XrEventDataColocationDiscoveryResultMETA is used.
-
-endif::doctype-manpage[]
 
 include::{generated}/validity/structs/XrEventDataColocationDiscoveryResultMETA.adoc[]
 --
@@ -677,15 +657,12 @@ the colocation discovery for any reason.
 When the slink:XrSession is destroyed, the runtime must: stop all active
 advertisements started from the same slink:XrSession.
 
-ifndef::doctype-manpage[]
-// These links break when extracted to a manpage without additional magic
-
-See xref:XR_META_colocation_discovery-discovery-normal[xrefstyle=short] and
-xref:XR_META_colocation_discovery-discovery-runtime-stop[xrefstyle=short]
+See
+<<XR_META_colocation_discovery-discovery-normal, Discovery Process>>
+and
+<<XR_META_colocation_discovery-discovery-runtime-stop, Discovery Process Stopped Early>>
 for sample flows that show how
 slink:XrEventDataColocationDiscoveryCompleteMETA is used.
-
-endif::doctype-manpage[]
 
 include::{generated}/validity/structs/XrEventDataColocationDiscoveryCompleteMETA.adoc[]
 --
@@ -745,13 +722,9 @@ corresponding completion event, the runtime must: set the
 slink:XrEventDataStopColocationDiscoveryCompleteMETA::pname:result field to
 an appropriate error code instead of ename:XR_SUCCESS.
 
-ifndef::doctype-manpage[]
-// These links break when extracted to a manpage without additional magic
-
-See xref:XR_META_colocation_discovery-discovery-normal[xrefstyle=short] for
-a sample flow incorporating use of flink:xrStopColocationDiscoveryMETA.
-
-endif::doctype-manpage[]
+See
+<<XR_META_colocation_discovery-discovery-normal, Discovery Process>>
+for a sample flow incorporating use of flink:xrStopColocationDiscoveryMETA.
 
 include::{generated}/validity/protos/xrStopColocationDiscoveryMETA.adoc[]
 --
