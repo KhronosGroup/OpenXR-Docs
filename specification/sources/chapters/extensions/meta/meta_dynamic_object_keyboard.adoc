@@ -1,0 +1,95 @@
+// Copyright (c) Meta Platforms, Inc. and affiliates.
+//
+// SPDX-License-Identifier: CC-BY-4.0
+
+include::{generated}/meta/XR_META_dynamic_object_keyboard.adoc[]
+
+*Last Modified Date*::
+    2024-09-17
+
+*IP Status*::
+    No known IP claims.
+
+*Contributors*::
+    Adam Bengis, Meta +
+    Junfeng She, Meta +
+    Peter Chan, Meta +
+
+==== Overview
+
+The apiext:XR_META_dynamic_object_keyboard extension enables keyboard
+objects to be tracked by the apiext:XR_META_dynamic_object_tracker
+extension.
+
+
+==== Inspect system capability
+
+[open,refpage='XrSystemDynamicObjectKeyboardPropertiesMETA',type='structs',desc='System property for whether keyboard tracking is supported',xrefs='xrGetSystemProperties']
+--
+The slink:XrSystemDynamicObjectKeyboardPropertiesMETA structure is defined
+as:
+
+
+include::{generated}/api/structs/XrSystemDynamicObjectKeyboardPropertiesMETA.adoc[]
+
+.Member Descriptions
+****
+* pname:type is the elink:XrStructureType of this structure.
+* pname:next is code:NULL or a pointer to the next structure in a structure
+  chain.
+  For more details about the structure chain, see the structure being
+  extended (slink:XrSystemProperties).
+* pname:supportsDynamicObjectKeyboard is an basetype:XrBool32, indicating if
+  current system is capable of tracking keyboards.
+****
+
+An application can: inspect whether the system is capable of tracking
+keyboards by extending the slink:XrSystemProperties with
+slink:XrSystemDynamicObjectKeyboardPropertiesMETA structure when calling
+flink:xrGetSystemProperties.
+
+If a runtime returns ename:XR_FALSE for pname:supportsDynamicObjectKeyboard,
+the runtime must: return ename:XR_ERROR_FEATURE_UNSUPPORTED from
+flink:xrSetDynamicObjectTrackedClassesMETA when
+slink:XrDynamicObjectTrackedClassesSetInfoMETA::pname:classes contains
+ename:XR_DYNAMIC_OBJECT_CLASS_KEYBOARD_META.
+
+If a runtime returns ename:XR_TRUE for pname:supportsDynamicObjectKeyboard,
+it must: also return ename:XR_TRUE for
+slink:XrSystemDynamicObjectTrackerPropertiesMETA::pname:supportsDynamicObjectTracker.
+
+include::{generated}/validity/structs/XrSystemDynamicObjectKeyboardPropertiesMETA.adoc[]
+--
+
+elink:XrDynamicObjectClassMETA provided by
+apiext:XR_META_dynamic_object_tracker is extended with the value
+ename:XR_DYNAMIC_OBJECT_CLASS_KEYBOARD_META which represents computer
+keyboard types, such as wired keyboards, Bluetooth keyboards, and laptop
+keyboards.
+
+The runtime determines how keyboards are detected and prioritized; this
+extension does not specify an algorithm for doing so.
+The pose of a spatial entity representing a keyboard can: be obtained from
+flink:xrLocateSpace and is centered on the typing face of the keyboard.
+
+The positive Z axis extends outward normal to the typing face, and the X-Y
+plane of the keyboard matches the intended viewing orientation when typing.
+On a QWERTY keyboard, the positive Y direction extends from the center of
+the keyboard to the row of number keys, and the positive X direction extends
+from the center of the keyboard toward the side with the return or enter
+key.
+
+An slink:XrSpace that represents a keyboard may: provide a 3D bounding box
+through flink:xrGetSpaceBoundingBox3DFB when
+ename:XR_SPACE_COMPONENT_TYPE_BOUNDED_3D_FB is enabled on it.
+
+An slink:XrSpace that represents a keyboard may: provide a 2D bounding box
+through flink:xrGetSpaceBoundingBox2DFB when
+ename:XR_SPACE_COMPONENT_TYPE_BOUNDED_2D_FB is enabled on it.
+
+include::{generated}/interfaces/XR_META_dynamic_object_keyboard.adoc[leveloffset=1]
+
+==== Version History
+
+* Revision 1, 2024-09-17 (Adam Bengis)
+** Initial extension description

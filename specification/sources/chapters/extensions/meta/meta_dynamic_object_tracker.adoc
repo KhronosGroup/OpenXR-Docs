@@ -1,0 +1,508 @@
+// Copyright (c) Meta Platforms, Inc. and affiliates.
+//
+// SPDX-License-Identifier: CC-BY-4.0
+
+include::{generated}/meta/XR_META_dynamic_object_tracker.adoc[]
+
+*Last Modified Date*::
+    2024-07-13
+
+*IP Status*::
+    No known IP claims.
+
+*Contributors*::
+    Adam Bengis, Meta +
+    Junfeng She, Meta +
+    Peter Chan, Meta +
+
+==== Overview
+
+The apiext:XR_META_dynamic_object_tracker extension allows application
+developers to enable 3D pose tracking for objects capable of moving
+dynamically in realtime.
+
+Once enabled, tracked objects will be represented as spatial entities where
+the application can: then leverage the Entity-Component system defined in
+apiext:XR_FB_spatial_entity to obtain information such as the position,
+orientation, and bounding box of an object.
+The data available for a given class is specified by the separate extension
+that defines that class.
+
+The application can: enable the apiext:XR_FB_scene,
+apiext:XR_FB_spatial_entity, and apiext:XR_FB_spatial_entity_query
+extensions to query and retrieve data created by this extension from the
+spatial entity APIs.
+
+==== Inspect system capability
+
+[open,refpage='XrSystemDynamicObjectTrackerPropertiesMETA',type='structs',desc='System property for dynamic object tracking',xrefs='xrGetSystemProperties']
+--
+The slink:XrSystemDynamicObjectTrackerPropertiesMETA structure is defined
+as:
+
+include::{generated}/api/structs/XrSystemDynamicObjectTrackerPropertiesMETA.adoc[]
+
+.Member Descriptions
+****
+* pname:type is the elink:XrStructureType of this structure.
+* pname:next is code:NULL or a pointer to the next structure in a structure
+  chain.
+  For more details about the structure chain, see the structure being
+  extended (slink:XrSystemProperties).
+* pname:supportsDynamicObjectTracker is an basetype:XrBool32, indicating if
+  current system is capable of dynamic object tracking.
+****
+
+An application can: inspect whether the system is capable of tracking
+dynamic objects by extending the slink:XrSystemProperties with
+slink:XrSystemDynamicObjectTrackerPropertiesMETA structure when calling
+flink:xrGetSystemProperties.
+
+If a runtime returns ename:XR_FALSE for pname:supportsDynamicObjectTracker,
+the runtime must: return ename:XR_ERROR_FEATURE_UNSUPPORTED from
+flink:xrCreateDynamicObjectTrackerMETA.
+
+include::{generated}/validity/structs/XrSystemDynamicObjectTrackerPropertiesMETA.adoc[]
+--
+
+==== Create a dynamic object tracker handle
+
+[open,refpage='XrDynamicObjectTrackerMETA',type='handles',desc='Represents a tracker for dynamic objects.']
+--
+The slink:XrDynamicObjectTrackerMETA handle represents the resources used to
+detect and track dynamic objects:
+
+include::{generated}/api/handles/XrDynamicObjectTrackerMETA.adoc[]
+
+The runtime must: not return any spaces with a
+ename:XR_SPACE_COMPONENT_TYPE_DYNAMIC_OBJECT_DATA_META component enabled
+from flink:xrQuerySpacesFB unless a valid slink:XrDynamicObjectTrackerMETA
+handle exists.
+
+An application can: use this handle to set or update object classes it is
+interested in tracking using the flink:xrSetDynamicObjectTrackedClassesMETA
+function.
+
+slink:XrDynamicObjectTrackerMETA handles are valid until destroyed via
+flink:xrDestroyDynamicObjectTrackerMETA.
+
+
+--
+
+[open,refpage='xrCreateDynamicObjectTrackerMETA',type='protos',desc='Create a dynamic object tracker.',xrefs='']
+--
+flink:xrCreateDynamicObjectTrackerMETA is defined as:
+
+include::{generated}/api/protos/xrCreateDynamicObjectTrackerMETA.adoc[]
+
+.Parameter Descriptions
+****
+* pname:session is an slink:XrSession in which the dynamic object tracker
+  will be active.
+* pname:createInfo is the slink:XrDynamicObjectTrackerCreateInfoMETA used to
+  create the tracker.
+* pname:dynamicObjectTracker is the returned
+  slink:XrDynamicObjectTrackerMETA handle.
+****
+
+An application can: create an slink:XrDynamicObjectTrackerMETA handle using
+the flink:xrCreateDynamicObjectTrackerMETA function.
+Once an event with type
+ename:XR_TYPE_EVENT_DATA_DYNAMIC_OBJECT_TRACKER_CREATE_RESULT_META has been
+posted to the event queue and
+slink:XrEventDataDynamicObjectTrackerCreateResultMETA::pname:result has
+value ename:XR_SUCCESS, spatial entities representing any detected tracked
+objects will begin to be available via flink:xrQuerySpacesFB.
+
+If an event is queued with
+slink:XrEventDataDynamicObjectTrackerCreateResultMETA::pname:result set to
+anything other than ename:XR_SUCCESS, the application should: destroy the
+valid slink:XrDynamicObjectTrackerMETA handle provided by this function.
+
+The runtime may: limit the number of trackers allowed per session.
+After this limit is reached, further calls to
+flink:xrCreateDynamicObjectTrackerMETA must: return
+ename:XR_ERROR_LIMIT_REACHED until a handle is destroyed via
+flink:xrDestroyDynamicObjectTrackerMETA.
+
+include::{generated}/validity/protos/xrCreateDynamicObjectTrackerMETA.adoc[]
+--
+
+[open,refpage='XrDynamicObjectTrackerCreateInfoMETA',type='structs',desc='Information to create a dynamic object tracker',xrefs='']
+--
+The slink:XrDynamicObjectTrackerCreateInfoMETA structure is defined as:
+
+include::{generated}/api/structs/XrDynamicObjectTrackerCreateInfoMETA.adoc[]
+
+.Member Descriptions
+****
+* pname:type is the elink:XrStructureType of this structure.
+* pname:next is code:NULL or a pointer to the next structure in a structure
+  chain.
+  No such structures are defined in core OpenXR or this extension.
+****
+
+This structure describes the information to create a dynamic object tracker
+and respective slink:XrDynamicObjectTrackerMETA handle.
+
+include::{generated}/validity/structs/XrDynamicObjectTrackerCreateInfoMETA.adoc[]
+--
+
+[open,refpage='XrEventDataDynamicObjectTrackerCreateResultMETA',type='structs',desc='Event indicating the status of a completed tracker creation',xrefs='']
+--
+The slink:XrEventDataDynamicObjectTrackerCreateResultMETA structure is
+defined as:
+
+include::{generated}/api/structs/XrEventDataDynamicObjectTrackerCreateResultMETA.adoc[]
+
+.Member Descriptions
+****
+* pname:type is the elink:XrStructureType of this structure.
+* pname:next is code:NULL or a pointer to the next structure in a structure
+  chain.
+  No such structures are defined in core OpenXR or this extension.
+* pname:handle is the slink:XrDynamicObjectTrackerMETA handle associated
+  with the created tracker.
+* pname:result is an elink:XrResult that indicates the result of creating a
+  new tracker.
+****
+
+For each call to flink:xrCreateDynamicObjectTrackerMETA that returns
+ename:XR_SUCCESS, the runtime must: queue this event once, when the tracker
+has started or when the runtime determines that the tracker is unable to
+start.
+
+include::{generated}/validity/structs/XrEventDataDynamicObjectTrackerCreateResultMETA.adoc[]
+--
+
+==== Configure the dynamic object tracker
+
+[open,refpage='xrSetDynamicObjectTrackedClassesMETA',type='protos',desc='Set the object classes the dynamic object tracker is to look for',xrefs='']
+--
+The flink:xrSetDynamicObjectTrackedClassesMETA function is defined as:
+
+include::{generated}/api/protos/xrSetDynamicObjectTrackedClassesMETA.adoc[]
+
+.Parameter Descriptions
+****
+* pname:dynamicObjectTracker is an slink:XrDynamicObjectTrackerMETA
+  previously created from flink:xrCreateDynamicObjectTrackerMETA.
+* pname:setInfo is an slink:XrDynamicObjectTrackedClassesSetInfoMETA
+  describing the new configuration for the tracker.
+****
+
+This function configures or reconfigures the dynamic object tracker to
+recognize only certain classes of objects.
+Applications can: use this to manage system resources available to them, as
+it is expensive to track many types of objects at once.
+
+If the runtime does not support one or more of the requested classes, this
+function must: return ename:XR_ERROR_FEATURE_UNSUPPORTED to the application.
+
+include::{generated}/validity/protos/xrSetDynamicObjectTrackedClassesMETA.adoc[]
+--
+
+[open,refpage='XrDynamicObjectTrackedClassesSetInfoMETA',type='structs',desc='Describes a list of trackable dynamic object classes and data relevant to tracking them',xrefs='XrDynamicObjectClassMETA']
+--
+The slink:XrDynamicObjectTrackedClassesSetInfoMETA structure is defined as:
+
+include::{generated}/api/structs/XrDynamicObjectTrackedClassesSetInfoMETA.adoc[]
+
+.Member Descriptions
+****
+* pname:type is the elink:XrStructureType of this structure.
+* pname:next is code:NULL or a pointer to the next structure in a structure
+  chain.
+  No such structures are defined in core OpenXR or this extension.
+* pname:classCount is a code:uint32_t representing the number of elements in
+  the pname:classes array.
+* pname:classes is an array of type elink:XrDynamicObjectClassMETA that
+  describe the classes the tracker is to detect.
+****
+
+This structure represents the information required to update the internal
+state of the dynamic object tracker, including a list of trackable classes
+and any details needed to track them.
+
+To stop detecting objects, destroy the tracker with
+flink:xrDestroyDynamicObjectTrackerMETA.
+
+include::{generated}/validity/structs/XrDynamicObjectTrackedClassesSetInfoMETA.adoc[]
+--
+
+[open,refpage='XrDynamicObjectClassMETA',type='enums',desc='Available object classes to track',xrefs='']
+--
+include::{generated}/api/enums/XrDynamicObjectClassMETA.adoc[]
+
+This enum describes the available dynamic objects to track by passing them
+into flink:xrSetDynamicObjectTrackedClassesMETA via the
+slink:XrDynamicObjectTrackedClassesSetInfoMETA structure.
+This extension does not describe any such objects.
+--
+
+[open,refpage='XrEventDataDynamicObjectSetTrackedClassesResultMETA',type='structs',desc='Event indicating the status of a completed tracker settings update',xrefs='']
+--
+The slink:XrEventDataDynamicObjectSetTrackedClassesResultMETA structure is
+defined as:
+
+include::{generated}/api/structs/XrEventDataDynamicObjectSetTrackedClassesResultMETA.adoc[]
+
+.Member Descriptions
+****
+* pname:type is the elink:XrStructureType of this structure.
+* pname:next is code:NULL or a pointer to the next structure in a structure
+  chain.
+  No such structures are defined in core OpenXR or this extension.
+* pname:handle is the slink:XrDynamicObjectTrackerMETA handle that was
+  reconfigured.
+* pname:result is an elink:XrResult that indicates the result of updating
+  the tracked classes.
+****
+
+For each call to flink:xrSetDynamicObjectTrackedClassesMETA that returns
+ename:XR_SUCCESS, the runtime must: queue this event once, when the tracker
+has been reconfigured or when the runtime determines that it is unable to
+reconfigure the tracker.
+
+include::{generated}/validity/structs/XrEventDataDynamicObjectSetTrackedClassesResultMETA.adoc[]
+--
+
+==== Retrieve dynamic object component from a Spatial Entity
+[open,refpage='xrGetSpaceDynamicObjectDataMETA',type='protos',desc='Retrieve dynamic object component from a spatial entity',xrefs='']
+--
+The flink:xrGetSpaceDynamicObjectDataMETA function is defined as:
+
+include::{generated}/api/protos/xrGetSpaceDynamicObjectDataMETA.adoc[]
+
+.Parameter Descriptions
+****
+* pname:space is an slink:XrSpace handle representing the spatial entity.
+* pname:dynamicObjectData is a pointer to slink:XrDynamicObjectDataMETA
+  where the dynamic object component will be written to, if found.
+****
+
+The flink:xrGetSpaceDynamicObjectDataMETA function is used by the
+application to retrieve dynamic object components from a spatial entity.
+
+If the ename:XR_SPACE_COMPONENT_TYPE_DYNAMIC_OBJECT_DATA_META component type
+is not enabled on pname:space, the runtime must: return
+ename:XR_ERROR_SPACE_COMPONENT_NOT_ENABLED_FB.
+
+include::{generated}/validity/protos/xrGetSpaceDynamicObjectDataMETA.adoc[]
+--
+
+[open,refpage='XrDynamicObjectDataMETA',type='structs',desc='Stores data about a tracked dynamic object attached to a spatial entity',xrefs='xrGetSpaceDynamicObjectDataMETA']
+--
+The slink:XrDynamicObjectDataMETA structure is defined as:
+
+include::{generated}/api/structs/XrDynamicObjectDataMETA.adoc[]
+
+.Member Descriptions
+****
+* pname:type is the elink:XrStructureType of this structure.
+* pname:next is code:NULL or a pointer to the next structure in a structure
+  chain.
+  No such structures are defined in core OpenXR or this extension.
+* pname:classType is an elink:XrDynamicObjectClassMETA describing the class
+  of the dynamic object being tracked.
+****
+
+slink:XrDynamicObjectDataMETA structures describe object specific data such
+as the class of the dynamic object being tracked.
+A spatial entity exposes this structure through the
+ename:XR_SPACE_COMPONENT_TYPE_DYNAMIC_OBJECT_DATA_META component type.
+
+All spatial entities describing dynamic objects must: have the
+ename:XR_SPACE_COMPONENT_TYPE_DYNAMIC_OBJECT_DATA_META component enabled by
+the runtime.
+
+include::{generated}/validity/structs/XrDynamicObjectDataMETA.adoc[]
+--
+
+==== Destroy a dynamic object tracker handle
+
+[open,refpage='xrDestroyDynamicObjectTrackerMETA',type='protos',desc='Destroy a dynamic object tracker and respective handle',xrefs='']
+--
+flink:xrDestroyDynamicObjectTrackerMETA function is defined as:
+
+include::{generated}/api/protos/xrDestroyDynamicObjectTrackerMETA.adoc[]
+
+.Parameter Descriptions
+****
+* pname:dynamicObjectTracker is an slink:XrDynamicObjectTrackerMETA
+  previously created by flink:xrCreateDynamicObjectTrackerMETA.
+****
+
+This function releases the pname:dynamicObjectTracker handle and shuts down
+the associated tracker to free up system resources.
+
+include::{generated}/validity/protos/xrDestroyDynamicObjectTrackerMETA.adoc[]
+--
+
+
+==== Example Code
+
+[source,cpp]
+----
+XrInstance instance; // previously initialized
+XrSystemId systemId; // previously initialized
+XrSession session; // previously initialized
+
+// The function pointers are previously initialized using xrGetInstanceProcAddr
+PFN_xrCreateDynamicObjectTrackerMETA xrCreateDynamicObjectTrackerMETA;
+PFN_xrSetDynamicObjectTrackedClassesMETA xrSetDynamicObjectTrackedClassesMETA;
+PFN_xrGetSpaceDynamicObjectDataMETA xrGetSpaceDynamicObjectDataMETA;
+PFN_xrDestroyDynamicObjectTrackerMETA xrDestroyDynamicObjectTrackerMETA;
+
+PFN_xrQuerySpacesFB xrQuerySpacesFB;
+PFN_xrRetrieveSpaceQueryResultsFB xrRetrieveSpaceQueryResultsFB;
+
+
+// Check device support
+XrSystemDynamicObjectTrackerPropertiesMETA dynamicObjectTrackerProps {
+    .type = XR_TYPE_SYSTEM_DYNAMIC_OBJECT_TRACKER_PROPERTIES_META,
+};
+XrSystemProperties systemProperties {
+    .type = XR_TYPE_SYSTEM_PROPERTIES,
+    .next = &dynamicObjectTrackerProps,
+};
+CHK_XR(xrGetSystemProperties(instance, systemId, &systemProperties));
+if (dynamicObjectTrackerProps.supportsDynamicObjectTracker == XR_FALSE) {
+    return;
+}
+
+// Create a new tracker
+XrDynamicObjectTrackerMETA dynamicObjectTracker {XR_NULL_HANDLE};
+XrDynamicObjectTrackerCreateInfoMETA createInfo {
+    .type = XR_TYPE_DYNAMIC_OBJECT_TRACKER_CREATE_INFO_META,
+};
+CHK_XR(xrCreateDynamicObjectTrackerMETA(
+    session,
+    &createInfo,
+    &dynamicObjectTracker));
+
+// Represents a dynamic object Spatial Entity for a single tracked keyboard
+XrSpace keyboardSpace {XR_NULL_HANDLE};
+// Used to track spatial entity query
+XrAsyncRequestIdFB requestId;
+
+// Event polling loop
+for (XrEventDataBuffer event {.type = XR_TYPE_EVENT_DATA_BUFFER};
+     xrPollEvent(instance, &event) == XR_SUCCESS;
+     event = {.type = XR_TYPE_EVENT_DATA_BUFFER}) {
+    switch (event.type) {
+        case XR_TYPE_EVENT_DATA_DYNAMIC_OBJECT_TRACKER_CREATE_RESULT_META: {
+            const auto& createResult =
+                *reinterpret_cast<const XrEventDataDynamicObjectTrackerCreateResultMETA*>(&event);
+            if (XR_FAILED(createResult.result)) {
+                // The tracker could not start, so the handle has no further use
+                CHK_XR(xrDestroyDynamicObjectTrackerMETA(dynamicObjectTracker));
+                dynamicObjectTracker = XR_NULL_HANDLE;
+                break;
+            }
+            // After creating the tracker, we need to tell it what classes to
+            // search for
+            const XrDynamicObjectClassMETA trackedClasses[] = {
+                XR_DYNAMIC_OBJECT_CLASS_KEYBOARD_META // provided by XR_META_dynamic_object_keyboard
+            };
+            XrDynamicObjectTrackedClassesSetInfoMETA setInfo {
+                .type = XR_TYPE_DYNAMIC_OBJECT_TRACKED_CLASSES_SET_INFO_META,
+                .classCount = 1,
+                .classes = trackedClasses,
+            };
+            CHK_XR(xrSetDynamicObjectTrackedClassesMETA(
+                dynamicObjectTracker,
+                &setInfo));
+        } break;
+        case XR_TYPE_EVENT_DATA_DYNAMIC_OBJECT_SET_TRACKED_CLASSES_RESULT_META: {
+            // Once configured, we are able to use the spatial entity query api to
+            // retrieve results
+            XrSpaceStorageLocationFilterInfoFB storageLocationFilterInfo {
+                .type = XR_TYPE_SPACE_STORAGE_LOCATION_FILTER_INFO_FB,
+                .next = nullptr,
+                .location = XR_SPACE_STORAGE_LOCATION_LOCAL_FB,
+            };
+            XrSpaceComponentFilterInfoFB componentFilterInfo {
+                .type = XR_TYPE_SPACE_COMPONENT_FILTER_INFO_FB,
+                .next = &storageLocationFilterInfo,
+                .componentType = XR_SPACE_COMPONENT_TYPE_DYNAMIC_OBJECT_DATA_META,
+            };
+            XrSpaceQueryInfoFB queryInfo {
+                .type = XR_TYPE_SPACE_QUERY_INFO_FB,
+                .next = nullptr,
+                .queryAction = XR_SPACE_QUERY_ACTION_LOAD_FB,
+                .maxResultCount = 1,
+                .timeout = XR_NO_DURATION,
+                .filter = (XrSpaceFilterInfoBaseHeaderFB*)&componentFilterInfo,
+                .excludeFilter = nullptr,
+            };
+            CHK_XR(xrQuerySpacesFB(
+                session,
+                (XrSpaceQueryInfoBaseHeaderFB*)&queryInfo,
+                &requestId));
+        } break;
+        case XR_TYPE_EVENT_DATA_SPACE_QUERY_RESULTS_AVAILABLE_FB: {
+            // Retrieve dynamic object spaces, first get the number of results
+            XrSpaceQueryResultsFB queryResults {
+                .type = XR_TYPE_SPACE_QUERY_RESULTS_FB,
+            };
+            CHK_XR(xrRetrieveSpaceQueryResultsFB(
+                session,
+                requestId,
+                &queryResults));
+
+            std::vector<XrSpaceQueryResultFB> anchors(queryResults.resultCountOutput);
+            queryResults.resultCapacityInput = queryResults.resultCountOutput;
+            queryResults.resultCountOutput = 0;
+            queryResults.results = anchors.data();
+
+            // Retrieve actual results now that memory is allocated
+            CHK_XR(xrRetrieveSpaceQueryResultsFB(
+                session,
+                requestId,
+                &queryResults));
+
+            for (uint32_t i = 0; i < queryResults.resultCountOutput; ++i) {
+                XrSpace space = queryResults.results[i].space;
+                XrDynamicObjectDataMETA dynamicObjectData {
+                    .type = XR_TYPE_DYNAMIC_OBJECT_DATA_META,
+                };
+                CHK_XR(xrGetSpaceDynamicObjectDataMETA(
+                    space,
+                    &dynamicObjectData));
+
+                if (dynamicObjectData.classType
+                        == XR_DYNAMIC_OBJECT_CLASS_KEYBOARD_META) {
+                    keyboardSpace = space;
+                    break;
+                }
+            }
+
+            // When no keyboard is found, the app wants to query again
+            // after some time has passed
+        } break;
+        case XR_TYPE_EVENT_DATA_SPACE_QUERY_COMPLETE_FB: {
+            // If the tracker has not detected any dynamic objects by this
+            // point, the app wants to query again after a short wait
+        } break;
+    }
+}
+
+if (keyboardSpace != XR_NULL_HANDLE) {
+    // App is now able to retrieve additional information about the tracked object
+    // via the spatial entity apis and xrLocateSpace
+}
+
+// Destroy tracker when no longer needed by the app
+if (dynamicObjectTracker != XR_NULL_HANDLE) {
+    CHK_XR(xrDestroyDynamicObjectTrackerMETA(dynamicObjectTracker));
+}
+----
+
+include::{generated}/interfaces/XR_META_dynamic_object_tracker.adoc[leveloffset=1]
+
+
+==== Version History
+
+* Revision 1, 2024-07-13 (Adam Bengis)
+** Initial extension description

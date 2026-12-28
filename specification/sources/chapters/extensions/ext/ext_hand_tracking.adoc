@@ -138,14 +138,7 @@ The elink:XrHandEXT describes which hand the slink:XrHandTrackerEXT is
 tracking.
 
 include::{generated}/api/enums/XrHandEXT.adoc[]
-
-.Enumerant Descriptions
-****
-* ename:XR_HAND_LEFT_EXT specifies the hand tracker will be tracking the
-  user's left hand.
-* ename:XR_HAND_RIGHT_EXT specifies the hand tracker will be tracking the
-  user's right hand.
-****
+include::{generated}/api/enums/XrHandEXT.comments.adoc[]
 --
 
 [open,refpage='XrHandJointSetEXT',type='enums',desc='The set of hand joints to track.',xrefs='XrHandTrackerCreateInfoEXT']
@@ -154,16 +147,7 @@ The elink:XrHandJointSetEXT enum describes the set of hand joints to track
 when creating an slink:XrHandTrackerEXT.
 
 include::{generated}/api/enums/XrHandJointSetEXT.adoc[]
-
-.Enumerant Descriptions
-****
-* ename:XR_HAND_JOINT_SET_DEFAULT_EXT indicates that the created
-  slink:XrHandTrackerEXT tracks the set of hand joints described by
-  elink:XrHandJointEXT enum, i.e. the flink:xrLocateHandJointsEXT function
-  returns an array of joint locations with the count of
-  dlink:XR_HAND_JOINT_COUNT_EXT and can be indexed using
-  elink:XrHandJointEXT.
-****
+include::{generated}/api/enums/XrHandJointSetEXT.comments.adoc[]
 --
 
 [open,refpage='xrDestroyHandTrackerEXT',type='protos',desc='Destroy a hand joints handle',xrefs='']

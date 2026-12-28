@@ -31,7 +31,7 @@ logFailedAsserts() {
     sed -e 's/<svrl:failed-assert/\n<svrl:failed-assert/g' |
     grep '^<svrl:failed-assert' |
     sed -e 's/  */ /g' \
-        -e '/id="/   s/.* id="\([^"]*\)".*<svrl:text>\(.*\)<\/svrl:text>.*/  - \1: \2/;t' \
+        -e '/id="/   { s/.* id="\([^"]*\)".*<svrl:text>\(.*\)<\/svrl:text>.*/  - \1: \2/; t; }' \
         -e '/test="/ s/.* test="\([^"]*\)".*<svrl:text>\(.*\)<\/svrl:text>.*/  - (test: \1): \2/'
 }
 

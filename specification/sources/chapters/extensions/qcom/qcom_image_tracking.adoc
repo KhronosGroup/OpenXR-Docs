@@ -1,0 +1,884 @@
+// Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+//
+// SPDX-License-Identifier: CC-BY-4.0
+
+include::{generated}/meta/XR_QCOM_image_tracking.adoc[]
+
+*Last Modified Date*::
+    2024-07-31
+
+*IP Status*::
+    No known IP claims.
+
+*Contributors*::
+    Daniel Guttenberg, Qualcomm +
+    Julien Le Corre, Qualcomm +
+    Maximilian Mayer, Qualcomm +
+    Martin Renschler, Qualcomm +
+    Karthik Nagarajan, Qualcomm +
+
+==== Overview
+
+This extension enables applications to locate predefined planar images based
+on an input data set.
+An application defines reference image targets to detect, and the runtime
+tracks one or more physical instances of those targets in the environment.
+
+==== Image tracker tracking optimization hints
+
+This extension may: be used together with the extension
+apiext:XR_QCOM_tracking_optimization_settings by using the
+ename:XR_TRACKING_OPTIMIZATION_SETTINGS_DOMAIN_IMAGE_TRACKING_QCOM
+enumeration value to allow the application to address the image tracking
+domain specifically when setting tracking optimization hints with the
+tracking optimizations extension.
+The application must: set the hints before creating an image tracker for
+them to take effect.
+Otherwise the setting may: be ignored by the runtime.
+
+==== Inspect system capability
+
+[open,refpage='XrSystemImageTrackingPropertiesQCOM',type='structs',desc='System property for image tracking',xrefs='']
+--
+The slink:XrSystemImageTrackingPropertiesQCOM structure is defined as:
+
+include::{generated}/api/structs/XrSystemImageTrackingPropertiesQCOM.adoc[]
+
+.Member Descriptions
+****
+* pname:type is the elink:XrStructureType of this structure.
+* pname:next is code:NULL or a pointer to the next structure in a structure
+  chain.
+  No such structures are defined in core OpenXR or this extension.
+* pname:supportsImageTracking is an basetype:XrBool32, indicating if the
+  current system is capable of image tracking.
+* pname:defaultTrackingMode is an elink:XrImageTargetTrackingModeQCOM,
+  indicating the default tracking mode for images.
+****
+
+An application can: inspect whether the system is capable of image tracking
+by extending the slink:XrSystemProperties with
+slink:XrSystemImageTrackingPropertiesQCOM structure when calling
+flink:xrGetSystemProperties.
+
+If a runtime returns ename:XR_FALSE for pname:supportsImageTracking, the
+runtime must: return ename:XR_ERROR_FEATURE_UNSUPPORTED from
+flink:xrCreateImageTrackerQCOM.
+
+If a runtime returns ename:XR_TRUE for pname:supportsImageTracking, the
+system supports image tracking.
+In this case, the runtime must: return a valid tracking mode for
+pname:defaultTrackingMode.
+
+include::{generated}/validity/structs/XrSystemImageTrackingPropertiesQCOM.adoc[]
+--
+
+[open,refpage='xrEnumerateImageTargetTrackingModesQCOM',type='protos',desc='Enumerate supported tracking modes for image targets.',xrefs='']
+--
+The flink:xrEnumerateImageTargetTrackingModesQCOM function is defined as:
+
+include::{generated}/api/protos/xrEnumerateImageTargetTrackingModesQCOM.adoc[]
+
+.Parameter Descriptions
+****
+* pname:session is an slink:XrSession previously created with
+  flink:xrCreateSession.
+* pname:trackingModeCapacityInput is the capacity of the pname:trackingModes
+  array, or 0 to indicate a request to retrieve the required capacity.
+* pname:trackingModeCountOutput is a pointer to the count of modes written,
+  or a pointer to the required capacity in the case that
+  pname:trackingModeCapacityInput is 0.
+* pname:trackingModes is a pointer to an application-allocated array that
+  will be filled with elink:XrImageTargetTrackingModeQCOM elements that
+  represent the supported tracking modes for image targets.
+  It can: be code:NULL if pname:trackingModeCapacityInput is 0.
+* See the <<fundamentals-buffer-size-parameters>> section for a detailed
+  description of retrieving the required pname:trackingModes array size.
+****
+
+Enumerates the set of image target tracking modes that the runtime supports
+for a given session.
+
+Runtimes must: always return identical buffer contents from this enumeration
+for the lifetime of the session.
+
+If the system does not support image tracking, the runtime must: return
+ename:XR_ERROR_FEATURE_UNSUPPORTED from
+flink:xrEnumerateImageTargetTrackingModesQCOM.
+
+If the system does support image tracking, the runtime must: at least
+support ename:XR_IMAGE_TARGET_TRACKING_MODE_DISABLED_QCOM and one other
+tracking mode.
+
+include::{generated}/validity/protos/xrEnumerateImageTargetTrackingModesQCOM.adoc[]
+--
+
+[open,refpage='XrImageTargetTrackingModeQCOM',desc='Image target tracking mode type',type='enums',xrefs='XrImageTargetTrackingModeInfoQCOM xrSetImageTargetTrackingModeQCOM']
+--
+elink:XrImageTargetTrackingModeQCOM identifies the different tracking modes
+of image targets.
+
+include::{generated}/api/enums/XrImageTargetTrackingModeQCOM.adoc[]
+include::{generated}/api/enums/XrImageTargetTrackingModeQCOM.comments.adoc[]
+--
+
+[open,refpage='xrEnumerateImageTargetFormatsQCOM',type='protos',desc='Enumerate supported formats for image targets.',xrefs='']
+--
+The flink:xrEnumerateImageTargetFormatsQCOM function is defined as:
+
+include::{generated}/api/protos/xrEnumerateImageTargetFormatsQCOM.adoc[]
+
+.Parameter Descriptions
+****
+* pname:session is an slink:XrSession previously created with
+  flink:xrCreateSession.
+* pname:imageFormatCapacityInput is the capacity of the pname:imageFormats
+  array, or 0 to indicate a request to retrieve the required capacity.
+* pname:imageFormatCountOutput is a pointer to the count of formats written,
+  or a pointer to the required capacity in the case that
+  pname:imageFormatCapacityInput is 0.
+* pname:imageFormats is a pointer to an application-allocated array that
+  will be filled with elink:XrImageTargetFormatQCOM elements that represent
+  the supported formats for image targets.
+  It can: be code:NULL if pname:imageFormatCapacityInput is 0.
+* See the <<fundamentals-buffer-size-parameters>> section for a detailed
+  description of retrieving the required pname:imageFormats array size.
+****
+
+Enumerates the set of image target formats that the runtime supports for a
+given session.
+
+Runtimes must: always return identical buffer contents from this enumeration
+for the lifetime of the session.
+
+If the system does not support image tracking, the runtime must: return
+ename:XR_ERROR_FEATURE_UNSUPPORTED from
+flink:xrEnumerateImageTargetFormatsQCOM.
+
+If the system does support image tracking, the runtime must: support at
+least one image target format.
+
+include::{generated}/validity/protos/xrEnumerateImageTargetFormatsQCOM.adoc[]
+--
+
+[open,refpage='XrImageTargetFormatQCOM',desc='Format of an image target',type='enums',xrefs='XrImageTargetDescriptorQCOM']
+--
+elink:XrImageTargetFormatQCOM identifies the different formats of image
+targets.
+
+include::{generated}/api/enums/XrImageTargetFormatQCOM.adoc[]
+include::{generated}/api/enums/XrImageTargetFormatQCOM.comments.adoc[]
+--
+
+==== Create an image tracker handle
+
+[open,refpage='XrImageTrackerQCOM',type='handles',desc='Represents a tracker for one or more images.']
+--
+The slink:XrImageTrackerQCOM handle represents the resources for image
+tracking of one or more images.
+
+include::{generated}/api/handles/XrImageTrackerQCOM.adoc[]
+
+An application may: create separate slink:XrImageTrackerQCOM handles for
+different sets of images.
+This handle can: be used to locate images using the
+flink:xrLocateTrackedImagesQCOM function.
+
+An image tracker provides locations of predefined planar images defined in
+an input data set.
+
+An image tracking input data set must: contain at least one image target.
+--
+
+[open,refpage='XrImageTargetQCOM',type='basetypes',desc='Represents an image target']
+--
+The basetype:XrImageTargetQCOM atom represents an image in a tracker's input
+dataset.
+
+include::{generated}/api/basetypes/XrImageTargetQCOM.adoc[]
+--
+
+[open,refpage='xrCreateImageTrackerQCOM',type='protos',desc='Create an image tracker handle.',xrefs='']
+--
+The flink:xrCreateImageTrackerQCOM function is defined as:
+
+include::{generated}/api/protos/xrCreateImageTrackerQCOM.adoc[]
+
+.Parameter Descriptions
+****
+* pname:session is an slink:XrSession in which the image tracker will be
+  active.
+* pname:createInfo is the slink:XrImageTrackerCreateInfoQCOM used to specify
+  the image tracker.
+* pname:imageTracker is the returned slink:XrImageTrackerQCOM handle.
+****
+
+An application can: create an slink:XrImageTrackerQCOM handle as well as one
+or more basetype:XrImageTargetQCOM atoms using the
+flink:xrCreateImageTrackerQCOM function.
+
+If the system does not support image tracking, the runtime must: return
+ename:XR_ERROR_FEATURE_UNSUPPORTED from flink:xrCreateImageTrackerQCOM.
+In this case, the runtime must: return ename:XR_FALSE for
+slink:XrSystemImageTrackingPropertiesQCOM::pname:supportsImageTracking in
+slink:XrSystemImageTrackingPropertiesQCOM when the function
+flink:xrGetSystemProperties is called, so that the application can: avoid
+creating an image tracker.
+
+flink:xrCreateImageTrackerQCOM is a computationally expensive operation that
+may: have a significant execution time.
+Because it is a blocking function call, the application should: avoid
+invoking it and related loading and unloading of resources in latency
+sensitive threads.
+
+include::{generated}/validity/protos/xrCreateImageTrackerQCOM.adoc[]
+--
+
+[open,refpage='XrImageTrackerCreateInfoQCOM',type='structs',desc='Information to create an image tracker handle',xrefs='']
+--
+The slink:XrImageTrackerCreateInfoQCOM structure is defined as:
+
+include::{generated}/api/structs/XrImageTrackerCreateInfoQCOM.adoc[]
+
+.Member Descriptions
+****
+* pname:type is the elink:XrStructureType of this structure.
+* pname:next is code:NULL or a pointer to the next structure in a structure
+  chain.
+  No such structures are defined in core OpenXR or this extension.
+* pname:imageTargetDescriptorCount is the number of image target descriptors
+  in the pname:imageTargetDescriptors array.
+* pname:imageTargetDescriptors is an array of
+  slink:XrImageTargetDescriptorQCOM image target descriptor structures that
+  define all of the images the tracker is tracking.
+* pname:maxTrackedImages is a code:uint32_t defining how many images are to
+  be tracked simultaneously at most.
+  pname:maxTrackedImages is not required to be less than or equal to
+  pname:imageTargetDescriptorCount, as multiple instances of an image target
+  can: be tracked simultaneously.
+  A lower count may: improve performance once the count is reached.
+* pname:imageTargets is an array of pname:imageTargetDescriptorCount
+  basetype:XrImageTargetQCOM receiving the returned image targets.
+****
+
+The slink:XrImageTrackerCreateInfoQCOM structure describes the information
+to create an slink:XrImageTrackerQCOM handle.
+
+include::{generated}/validity/structs/XrImageTrackerCreateInfoQCOM.adoc[]
+--
+
+[open,refpage='XrImageTargetDescriptorQCOM',type='structs',desc='Describes a single image the tracker is tracking.',xrefs='']
+--
+The slink:XrImageTargetDescriptorQCOM structure is defined as:
+
+include::{generated}/api/structs/XrImageTargetDescriptorQCOM.adoc[]
+
+.Member Descriptions
+****
+* pname:type is the elink:XrStructureType of this structure.
+* pname:next is code:NULL or a pointer to the next structure in a structure
+  chain, such as slink:XrImageTargetTrackingModeInfoQCOM.
+* pname:height is a code:float which describes the physical height in meters
+  of the reference image.
+* pname:pixelDimensions is an slink:XrExtent2Di which describes the size in
+  pixels of the reference image.
+* pname:format is an elink:XrImageTargetFormatQCOM identifying the format of
+  the image contained in pname:buffer.
+* pname:bufferSize is a code:uint32_t describing the byte size of the
+  pname:buffer parameter.
+* pname:buffer is a pointer to the image data required for the image tracker
+  to track this specific image.
+****
+
+The slink:XrImageTargetDescriptorQCOM structure describes a single reference
+image which the image tracker is tracking.
+
+The physical width of an image is derived from pname:pixelDimensions and
+pname:height.
+
+An application can: call flink:xrEnumerateImageTargetFormatsQCOM to retrieve
+the supported elink:XrImageTargetFormatQCOM types.
+If pname:format contains an image format that is not supported, the runtime
+must: return ename:XR_ERROR_IMAGE_TARGET_FORMAT_UNSUPPORTED_QCOM from
+flink:xrCreateImageTrackerQCOM.
+
+include::{generated}/validity/structs/XrImageTargetDescriptorQCOM.adoc[]
+--
+
+[open,refpage='XrImageTargetTrackingModeInfoQCOM',type='structs',desc='Information to specify tracking modes for an image target.',xrefs='XrImageTargetDescriptorQCOM']
+--
+The slink:XrImageTargetTrackingModeInfoQCOM structure is defined as:
+
+include::{generated}/api/structs/XrImageTargetTrackingModeInfoQCOM.adoc[]
+
+.Member Descriptions
+****
+* pname:type is the elink:XrStructureType of this structure.
+* pname:next is code:NULL or a pointer to the next structure in a structure
+  chain.
+  No such structures are defined in core OpenXR or this extension.
+* pname:trackingMode is an elink:XrImageTargetTrackingModeQCOM to set for
+  the associated image target.
+****
+
+The slink:XrImageTargetTrackingModeInfoQCOM structure describes the
+information to set a specific elink:XrImageTargetTrackingModeQCOM for an
+image target.
+
+The application may: chain the slink:XrImageTargetTrackingModeInfoQCOM
+structure to slink:XrImageTargetDescriptorQCOM::pname:next to set a specific
+elink:XrImageTargetTrackingModeQCOM for an individual image target.
+If an application does not chain an slink:XrImageTargetTrackingModeInfoQCOM
+structure to an image target, the runtime must: use
+slink:XrSystemImageTrackingPropertiesQCOM::pname:defaultTrackingMode as the
+default tracking mode.
+
+An application can: call flink:xrEnumerateImageTargetTrackingModesQCOM to
+retrieve the supported elink:XrImageTargetTrackingModeQCOM types.
+If pname:trackingMode contains a tracking mode that is not supported, the
+runtime must: return
+ename:XR_ERROR_IMAGE_TARGET_TRACKING_MODE_UNSUPPORTED_QCOM from
+flink:xrCreateImageTrackerQCOM.
+
+include::{generated}/validity/structs/XrImageTargetTrackingModeInfoQCOM.adoc[]
+--
+
+[open,refpage='xrDestroyImageTrackerQCOM',type='protos',desc='Destroy an image tracker handle',xrefs='']
+--
+The flink:xrDestroyImageTrackerQCOM function is defined as:
+
+include::{generated}/api/protos/xrDestroyImageTrackerQCOM.adoc[]
+
+.Parameter Descriptions
+****
+* pname:imageTracker is an slink:XrImageTrackerQCOM previously created by
+  flink:xrCreateImageTrackerQCOM.
+****
+
+The flink:xrDestroyImageTrackerQCOM function releases the pname:imageTracker
+and the underlying resources when finished with image tracking experiences.
+
+include::{generated}/validity/protos/xrDestroyImageTrackerQCOM.adoc[]
+--
+
+==== Locate images
+
+[open,refpage='xrLocateTrackedImagesQCOM',type='protos',desc='Locate image locations',xrefs='']
+--
+The flink:xrLocateTrackedImagesQCOM function is defined as:
+
+include::{generated}/api/protos/xrLocateTrackedImagesQCOM.adoc[]
+
+.Parameter Descriptions
+****
+* pname:imageTracker is an slink:XrImageTrackerQCOM previously created by
+  flink:xrCreateImageTrackerQCOM.
+* pname:locateInfo is a pointer to slink:XrTrackedImagesLocateInfoQCOM
+  describing information to locate images.
+* pname:locations is a pointer to slink:XrTrackedImageLocationsQCOM
+  receiving the returned image locations.
+****
+
+The flink:xrLocateTrackedImagesQCOM function locates an array of images to a
+base space at given time.
+
+include::{generated}/validity/protos/xrLocateTrackedImagesQCOM.adoc[]
+--
+
+[open,refpage='XrTrackedImagesLocateInfoQCOM',type='structs',desc='Describes the information to locate images',xrefs='xrLocateTrackedImagesQCOM']
+--
+The slink:XrTrackedImagesLocateInfoQCOM structure is defined as:
+
+include::{generated}/api/structs/XrTrackedImagesLocateInfoQCOM.adoc[]
+
+.Member Descriptions
+****
+* pname:type is the elink:XrStructureType of this structure.
+* pname:next is code:NULL or a pointer to the next structure in a structure
+  chain.
+  No such structures are defined in core OpenXR or this extension.
+* pname:baseSpace is an slink:XrSpace within which the returned image
+  locations will be represented.
+* pname:time is an basetype:XrTime at which to locate the images.
+****
+
+The slink:XrTrackedImagesLocateInfoQCOM structure describes the information
+to locate images.
+
+include::{generated}/validity/structs/XrTrackedImagesLocateInfoQCOM.adoc[]
+--
+
+[open,refpage='XrTrackedImageLocationsQCOM',type='structs',desc='Returns the image locations',xrefs='xrLocateTrackedImagesQCOM']
+--
+
+The slink:XrTrackedImageLocationsQCOM structure is defined as:
+
+include::{generated}/api/structs/XrTrackedImageLocationsQCOM.adoc[]
+
+.Member Descriptions
+****
+* pname:type is the elink:XrStructureType of this structure.
+* pname:next is code:NULL or a pointer to the next structure in a structure
+  chain, such as slink:XrTrackedImageVelocitiesQCOM.
+* pname:trackedImageLocationCapacityInput is the capacity of the
+  pname:trackedImageLocations array.
+* pname:trackedImageLocationCountOutput is the count of image locations
+  written.
+* pname:trackedImageLocations is an array of
+  slink:XrTrackedImageLocationQCOM receiving the returned image locations.
+****
+
+The slink:XrTrackedImageLocationsQCOM structure returns the state of the
+image locations.
+
+The application must: allocate the memory for the output array
+pname:trackedImageLocations with minimum capacity of at least
+pname:trackedImageLocationCapacityInput of slink:XrTrackedImageLocationQCOM.
+
+The application must: set pname:trackedImageLocationCapacityInput to the
+slink:XrImageTrackerCreateInfoQCOM::pname:maxTrackedImages value specified
+when creating the slink:XrImageTrackerQCOM; otherwise the runtime must:
+return ename:XR_ERROR_VALIDATION_FAILURE.
+
+[NOTE]
+.Note
+Unlike functions adhering to the standard two-call idiom,
+flink:xrLocateTrackedImagesQCOM does not support passing a capacity of 0 to
+query the required capacity.
+Instead, the required buffer size is known in advance from
+slink:XrImageTrackerCreateInfoQCOM::pname:maxTrackedImages.
+
+The runtime must: return all image locations with both
+ename:XR_SPACE_LOCATION_POSITION_VALID_BIT and
+ename:XR_SPACE_LOCATION_ORIENTATION_VALID_BIT set.
+Although, some image space locations may: be untracked (i.e.
+ename:XR_SPACE_LOCATION_POSITION_TRACKED_BIT or
+ename:XR_SPACE_LOCATION_ORIENTATION_TRACKED_BIT is unset).
+
+include::{generated}/validity/structs/XrTrackedImageLocationsQCOM.adoc[]
+--
+
+[open,refpage='XrTrackedImageLocationQCOM',type='structs',desc='Describes the location of an image',xrefs='XrTrackedImageLocationsQCOM']
+--
+The slink:XrTrackedImageLocationQCOM structure is defined as:
+
+include::{generated}/api/structs/XrTrackedImageLocationQCOM.adoc[]
+
+.Member Descriptions
+****
+* pname:locationFlags is a bitfield, with bit masks defined in
+  elink:XrSpaceLocationFlagBits, to indicate which members contain valid
+  data.
+  If none of the bits are set, no other fields in this structure should: be
+  considered to be valid or meaningful.
+* pname:pose is an slink:XrPosef defining the position and orientation of
+  the origin of an image within the reference frame of the corresponding
+  slink:XrTrackedImagesLocateInfoQCOM::pname:baseSpace.
+* pname:trackedImage is an basetype:XrTrackedImageQCOM atom identifying the
+  tracked image.
+  The associated image target can: be retrieved using the
+  flink:xrGetImageTargetFromTrackedImageQCOM function.
+****
+
+The slink:XrTrackedImageLocationQCOM structure describes the position and
+orientation of an image.
+
+The origin of the coordinate space of a tracked image is located in its
+center.
+
+The +X and +Z directions lie in the plane of the image.
+They are perpendicular to each other.
+The +X direction is chosen such that it aligns with the width of the image,
+pointing towards the right.
+The +Z direction is chosen such that it aligns with the height of the image,
+pointing towards the bottom of it.
+The +Y direction is perpendicular to the X and Z and follows the right hand
+rule, thus pointing away from the image.
+
+include::{generated}/validity/structs/XrTrackedImageLocationQCOM.adoc[]
+--
+
+[open,refpage='XrTrackedImageQCOM',type='basetypes',desc='Represents a single tracked instance of an image target']
+--
+The basetype:XrTrackedImageQCOM atom represents a single tracked instance of
+an image target.
+
+The lifetime of an basetype:XrTrackedImageQCOM is defined such that it is
+valid for as long as tracking is maintained uninterruptedly.
+An basetype:XrTrackedImageQCOM may: become invalid at any point in time,
+causing function calls that take it as an input to return unsuccessfully
+immediately.
+
+The associated image target can: be retrieved using the
+flink:xrGetImageTargetFromTrackedImageQCOM function.
+
+include::{generated}/api/basetypes/XrTrackedImageQCOM.adoc[]
+--
+
+[open,refpage='xrGetImageTargetFromTrackedImageQCOM',type='protos',desc='Get the image target associated with a tracked image',xrefs='']
+--
+The flink:xrGetImageTargetFromTrackedImageQCOM function is defined as:
+
+include::{generated}/api/protos/xrGetImageTargetFromTrackedImageQCOM.adoc[]
+
+.Parameter Descriptions
+****
+* pname:imageTracker is an slink:XrImageTrackerQCOM previously created by
+  flink:xrCreateImageTrackerQCOM.
+* pname:trackedImage is an basetype:XrTrackedImageQCOM previously received
+  (e.g. by flink:xrLocateTrackedImagesQCOM).
+* pname:imageTarget is the returned basetype:XrImageTargetQCOM atom.
+****
+
+The flink:xrGetImageTargetFromTrackedImageQCOM function returns the image
+target from the input data set that is being tracked with a specific tracked
+image.
+
+include::{generated}/validity/protos/xrGetImageTargetFromTrackedImageQCOM.adoc[]
+--
+
+[open,refpage='XrTrackedImageVelocitiesQCOM',type='structs',desc='Returns the image velocities',xrefs='XrTrackedImageLocationsQCOM']
+--
+The slink:XrTrackedImageVelocitiesQCOM structure is defined as:
+
+include::{generated}/api/structs/XrTrackedImageVelocitiesQCOM.adoc[]
+
+.Member Descriptions
+****
+* pname:type is the elink:XrStructureType of this structure.
+* pname:next is code:NULL or a pointer to the next structure in a structure
+  chain.
+  No such structures are defined in core OpenXR or this extension.
+* pname:trackedImageVelocityCapacityInput is the capacity of the
+  pname:trackedImageVelocities array.
+* pname:trackedImageVelocityCountOutput is the count of image velocities
+  written.
+* pname:trackedImageVelocities is an array of
+  slink:XrTrackedImageVelocityQCOM receiving the returned image velocities.
+****
+
+The application can: chain an slink:XrTrackedImageVelocitiesQCOM structure
+to the pname:next pointer of slink:XrTrackedImageLocationsQCOM when calling
+flink:xrLocateTrackedImagesQCOM to retrieve the image velocities.
+
+The application must: allocate the memory for the output array
+pname:trackedImageVelocities of minimum capacity
+pname:trackedImageVelocityCapacityInput of slink:XrTrackedImageVelocityQCOM.
+
+The application must: set pname:trackedImageVelocityCapacityInput to the
+slink:XrImageTrackerCreateInfoQCOM::pname:maxTrackedImages value specified
+when creating the slink:XrImageTrackerQCOM; otherwise the runtime must:
+return ename:XR_ERROR_VALIDATION_FAILURE.
+
+[NOTE]
+.Note
+Unlike structures adhering to the standard two-call idiom,
+slink:XrTrackedImageVelocitiesQCOM does not support passing a capacity of 0
+to query the required capacity.
+Instead, the required buffer size is known in advance from
+slink:XrImageTrackerCreateInfoQCOM::pname:maxTrackedImages.
+
+The runtime must: return pname:trackedImageVelocities in the same order as
+slink:XrTrackedImageLocationsQCOM::pname:trackedImageLocations, and for the
+same array index, slink:XrTrackedImageLocationQCOM::pname:trackedImage and
+slink:XrTrackedImageVelocityQCOM::pname:trackedImage must: be identical.
+
+If an slink:XrTrackedImageVelocitiesQCOM structure is chained to
+slink:XrTrackedImageLocationsQCOM::pname:next and the velocity is observed
+or inferable by the runtime, the runtime must: fill in the linear velocity
+of each image within the reference frame of
+slink:XrTrackedImagesLocateInfoQCOM::pname:baseSpace and set the
+ename:XR_SPACE_VELOCITY_LINEAR_VALID_BIT.
+Similarly, if an slink:XrTrackedImageVelocitiesQCOM structure is chained to
+slink:XrTrackedImageLocationsQCOM::pname:next and the __angular velocity__
+is observed or inferable by the runtime, the runtime must: fill in the
+angular velocity of each image within the reference frame of
+slink:XrTrackedImagesLocateInfoQCOM::pname:baseSpace and set the
+ename:XR_SPACE_VELOCITY_ANGULAR_VALID_BIT.
+
+include::{generated}/validity/structs/XrTrackedImageVelocitiesQCOM.adoc[]
+--
+
+[open,refpage='XrTrackedImageVelocityQCOM',type='structs',desc='Describes the velocity of an image',xrefs='XrTrackedImageVelocitiesQCOM']
+--
+The slink:XrTrackedImageVelocityQCOM structure is defined as:
+
+include::{generated}/api/structs/XrTrackedImageVelocityQCOM.adoc[]
+
+.Member Descriptions
+****
+* pname:velocityFlags is a bitfield, with bit masks defined in
+  elink:XrSpaceVelocityFlagBits, to indicate which members contain valid
+  data.
+  If none of the bits are set, no other fields in this structure should: be
+  considered to be valid or meaningful.
+* pname:linearVelocity is the relative linear velocity of the image with
+  respect to and expressed in the reference frame of the corresponding
+  slink:XrTrackedImagesLocateInfoQCOM::pname:baseSpace, in units of meters
+  per second.
+* pname:angularVelocity is the relative angular velocity of the image with
+  respect to the corresponding
+  slink:XrTrackedImagesLocateInfoQCOM::pname:baseSpace.
+  The vector's direction is expressed in the reference frame of the
+  corresponding slink:XrTrackedImagesLocateInfoQCOM::pname:baseSpace and is
+  perpendicular to the plane of the image.
+  The vector's magnitude is the relative angular speed of the image in
+  radians per second.
+  The vector follows the right-hand rule for torque/rotation.
+* pname:trackedImage is an basetype:XrTrackedImageQCOM atom identifying the
+  tracked image.
+  The associated image target can: be retrieved using the
+  flink:xrGetImageTargetFromTrackedImageQCOM function.
+****
+
+The slink:XrTrackedImageVelocityQCOM structure describes the linear and
+angular velocity of an image.
+
+include::{generated}/validity/structs/XrTrackedImageVelocityQCOM.adoc[]
+--
+
+[open,refpage='xrStopTrackingTrackedImageQCOM',type='protos',desc='Stop tracking a tracked image',xrefs='']
+--
+The flink:xrStopTrackingTrackedImageQCOM function is defined as:
+
+include::{generated}/api/protos/xrStopTrackingTrackedImageQCOM.adoc[]
+
+.Parameter Descriptions
+****
+* pname:imageTracker is an slink:XrImageTrackerQCOM previously created by
+  flink:xrCreateImageTrackerQCOM.
+* pname:trackedImage is an basetype:XrTrackedImageQCOM previously received
+  (e.g. by flink:xrLocateTrackedImagesQCOM).
+****
+
+The flink:xrStopTrackingTrackedImageQCOM function allows manually losing an
+actively tracked image.
+The image will be tracked again once it reappears within the reference
+frame.
+
+include::{generated}/validity/protos/xrStopTrackingTrackedImageQCOM.adoc[]
+--
+
+==== Change tracking modes for active trackers
+
+[open,refpage='xrSetImageTargetTrackingModeQCOM',type='protos',desc='Set tracking mode for an image target.',xrefs='XrImageTargetTrackingModeQCOM']
+--
+The flink:xrSetImageTargetTrackingModeQCOM function is defined as:
+
+include::{generated}/api/protos/xrSetImageTargetTrackingModeQCOM.adoc[]
+
+.Parameter Descriptions
+****
+* pname:imageTracker is an slink:XrImageTrackerQCOM previously created by
+  flink:xrCreateImageTrackerQCOM.
+* pname:imageTarget is an basetype:XrImageTargetQCOM previously created by
+  flink:xrCreateImageTrackerQCOM.
+* pname:trackingMode is an elink:XrImageTargetTrackingModeQCOM indicating
+  the new tracking mode of the specified target.
+****
+
+The flink:xrSetImageTargetTrackingModeQCOM function sets the tracking mode
+for a specific image target.
+
+The runtime must: return
+ename:XR_ERROR_IMAGE_TARGET_TRACKING_MODE_UNSUPPORTED_QCOM if
+pname:trackingMode is not supported.
+
+include::{generated}/validity/protos/xrSetImageTargetTrackingModeQCOM.adoc[]
+--
+
+==== Example code for locating images
+
+The following example code demonstrates how to locate images relative to a
+world space.
+
+[source,cpp]
+----
+XrInstance instance;           // Previously initialized
+XrSystemId systemId;           // Previously initialized
+XrSession session;             // Previously initialized
+XrSpace worldSpace;            // Previously initialized, e.g. from
+                               // XR_REFERENCE_SPACE_TYPE_LOCAL
+uint8_t* imageBuffer;          // Previously allocated and filled with image
+uint32_t imageBufferSize;      // Previously initialized with size of imageBuffer
+
+// Inspect image tracking system properties
+XrSystemImageTrackingPropertiesQCOM imageTrackingSystemProperties{
+    .type = XR_TYPE_SYSTEM_IMAGE_TRACKING_PROPERTIES_QCOM,
+};
+XrSystemProperties systemProperties{
+    .type = XR_TYPE_SYSTEM_PROPERTIES,
+    .next = &imageTrackingSystemProperties,
+};
+CHK_XR(xrGetSystemProperties(instance, systemId, &systemProperties));
+if (!imageTrackingSystemProperties.supportsImageTracking) {
+    // The system does not support image tracking
+    return;
+}
+
+// Inspect supported image formats
+PFN_xrEnumerateImageTargetFormatsQCOM pfnEnumerateImageTargetFormatsQCOM;
+CHK_XR(xrGetInstanceProcAddr(instance, "xrEnumerateImageTargetFormatsQCOM",
+    reinterpret_cast<PFN_xrVoidFunction*>(&pfnEnumerateImageTargetFormatsQCOM)));
+
+uint32_t formatCount = 0;
+CHK_XR(pfnEnumerateImageTargetFormatsQCOM(session, 0, &formatCount, nullptr));
+
+std::vector<XrImageTargetFormatQCOM> imageFormats(formatCount);
+CHK_XR(pfnEnumerateImageTargetFormatsQCOM(session, formatCount, &formatCount,
+    imageFormats.data()));
+
+bool supportsPNG = false;
+for (const auto format : imageFormats) {
+    if (format == XR_IMAGE_TARGET_FORMAT_PNG_QCOM) {
+        supportsPNG = true;
+        break;
+    }
+}
+
+if (!supportsPNG) {
+    // The system does not support PNG file format.
+    return;
+}
+
+// Inspect supported tracking modes
+PFN_xrEnumerateImageTargetTrackingModesQCOM pfnEnumerateImageTargetTrackingModesQCOM;
+CHK_XR(xrGetInstanceProcAddr(instance, "xrEnumerateImageTargetTrackingModesQCOM",
+    reinterpret_cast<PFN_xrVoidFunction*>(&pfnEnumerateImageTargetTrackingModesQCOM)));
+
+uint32_t modeCount = 0;
+CHK_XR(pfnEnumerateImageTargetTrackingModesQCOM(session, 0, &modeCount, nullptr));
+
+std::vector<XrImageTargetTrackingModeQCOM> trackingModes(modeCount);
+CHK_XR(pfnEnumerateImageTargetTrackingModesQCOM(session, modeCount, &modeCount,
+    trackingModes.data()));
+
+bool supportsDynamic = false;
+for (const auto mode : trackingModes) {
+    if (mode == XR_IMAGE_TARGET_TRACKING_MODE_DYNAMIC_QCOM) {
+        supportsDynamic = true;
+        break;
+    }
+}
+
+if (!supportsDynamic) {
+    // The system does not support dynamic image tracking
+    return;
+}
+
+// Get function pointer for xrCreateImageTrackerQCOM
+PFN_xrCreateImageTrackerQCOM pfnCreateImageTrackerQCOM;
+CHK_XR(xrGetInstanceProcAddr(instance, "xrCreateImageTrackerQCOM",
+    reinterpret_cast<PFN_xrVoidFunction*>(&pfnCreateImageTrackerQCOM)));
+
+// Get function pointer for xrDestroyImageTrackerQCOM
+PFN_xrDestroyImageTrackerQCOM pfnDestroyImageTrackerQCOM;
+CHK_XR(xrGetInstanceProcAddr(instance, "xrDestroyImageTrackerQCOM",
+    reinterpret_cast<PFN_xrVoidFunction*>(&pfnDestroyImageTrackerQCOM)));
+
+XrImageTargetTrackingModeInfoQCOM trackingModeInfo{
+    .type = XR_TYPE_IMAGE_TARGET_TRACKING_MODE_INFO_QCOM,
+    .trackingMode = XR_IMAGE_TARGET_TRACKING_MODE_DYNAMIC_QCOM,
+};
+
+const uint32_t imageTargetDescriptorCount = 1;
+std::vector<XrImageTargetDescriptorQCOM> imageTargetDescriptors(imageTargetDescriptorCount, {
+    .type = XR_TYPE_IMAGE_TARGET_DESCRIPTOR_QCOM,
+    .next = &trackingModeInfo,
+    .height = 1.0f,
+    .pixelDimensions = {
+        .width = 1280,
+        .height = 720,
+    },
+    .format = XR_IMAGE_TARGET_FORMAT_PNG_QCOM,
+    .bufferSize = imageBufferSize,  // the byte size of the image
+    .buffer = imageBuffer,  // an application loaded image
+});
+
+// maximum number of images to be tracked simultaneously
+const uint32_t maxTrackedImages = 10;
+
+// Create an image tracker
+XrImageTrackerQCOM imageTracker{};
+std::vector<XrImageTargetQCOM> imageTargets(imageTargetDescriptorCount);
+
+XrImageTrackerCreateInfoQCOM createInfo{
+    .type = XR_TYPE_IMAGE_TRACKER_CREATE_INFO_QCOM,
+    .imageTargetDescriptorCount = imageTargetDescriptorCount,
+    .imageTargetDescriptors = imageTargetDescriptors.data(),
+    .maxTrackedImages = maxTrackedImages,
+    .imageTargets = imageTargets.data(),
+};
+
+CHK_XR(pfnCreateImageTrackerQCOM(session, &createInfo, &imageTracker));
+
+// Allocate buffers to receive image location and velocity data before frame
+// loop starts
+std::vector<XrTrackedImageLocationQCOM> trackedImageLocations(maxTrackedImages);
+std::vector<XrTrackedImageVelocityQCOM> trackedImageVelocities(maxTrackedImages);
+
+XrTrackedImageVelocitiesQCOM velocities{
+    .type = XR_TYPE_TRACKED_IMAGE_VELOCITIES_QCOM,
+    .trackedImageVelocityCapacityInput = maxTrackedImages,
+    .trackedImageVelocities = trackedImageVelocities.data(),
+};
+
+XrTrackedImageLocationsQCOM locations{
+    .type = XR_TYPE_TRACKED_IMAGE_LOCATIONS_QCOM,
+    .next = &velocities,
+    .trackedImageLocationCapacityInput = maxTrackedImages,
+    .trackedImageLocations = trackedImageLocations.data(),
+};
+
+// Get function pointer for xrLocateTrackedImagesQCOM
+PFN_xrLocateTrackedImagesQCOM pfnLocateTrackedImagesQCOM;
+CHK_XR(xrGetInstanceProcAddr(instance, "xrLocateTrackedImagesQCOM",
+    reinterpret_cast<PFN_xrVoidFunction*>(&pfnLocateTrackedImagesQCOM)));
+
+// Get function pointer for xrGetImageTargetFromTrackedImageQCOM
+PFN_xrGetImageTargetFromTrackedImageQCOM pfnGetImageTargetFromTrackedImageQCOM;
+CHK_XR(xrGetInstanceProcAddr(instance, "xrGetImageTargetFromTrackedImageQCOM",
+    reinterpret_cast<PFN_xrVoidFunction*>(&pfnGetImageTargetFromTrackedImageQCOM)));
+
+while (!quit) {
+    // ...
+    // For every frame in frame loop
+    // ...
+    XrFrameState frameState;  // previously returned from xrWaitFrame
+    const XrTime time = frameState.predictedDisplayTime;
+
+    XrTrackedImagesLocateInfoQCOM locateInfo{
+        .type = XR_TYPE_TRACKED_IMAGES_LOCATE_INFO_QCOM,
+        .baseSpace = worldSpace,
+        .time = time,
+    };
+
+    CHK_XR(pfnLocateTrackedImagesQCOM(imageTracker, &locateInfo, &locations));
+
+    for (uint32_t i = 0; i < locations.trackedImageLocationCountOutput; ++i) {
+        const XrPosef& imageInWorld = trackedImageLocations[i].pose;
+        const XrTrackedImageVelocityQCOM& imageVelocity = trackedImageVelocities[i];
+
+        // use imageInWorld and imageVelocity
+
+        // Retrieve the image target corresponding to the tracked image
+        XrTrackedImageQCOM trackedImage = trackedImageLocations[i].trackedImage;
+
+        XrImageTargetQCOM imageTarget{};
+        CHK_XR(pfnGetImageTargetFromTrackedImageQCOM(imageTracker, trackedImage, &imageTarget));
+
+        // use imageTarget/trackedImage
+    }
+}
+
+// When done with image tracking
+CHK_XR(pfnDestroyImageTrackerQCOM(imageTracker));
+----
+
+include::{generated}/interfaces/XR_QCOM_image_tracking.adoc[leveloffset=1]
+
+==== Version History
+
+* Revision 1, 2024-07-31 (Daniel Guttenberg, Julien Le Corre, Maximilian
+  Mayer)
+** Initial extension description

@@ -90,10 +90,11 @@ include::{generated}/api/structs/XrCompositionLayerSpaceWarpInfoFB.adoc[]
   if any, since the previous frame that affects the view.
   When artificial locomotion (scripted movement, teleportation, etc.)
   happens, the application might transform the whole
-  slink:XrCompositionLayerProjection::space from one application space pose
-  to another pose between frames.
+  slink:XrCompositionLayerProjection::pname:space from one application space
+  pose to another pose between frames.
   The pose should be identity when there is no
-  slink:XrCompositionLayerProjection::space transformation in application.
+  slink:XrCompositionLayerProjection::pname:space transformation in
+  application.
 * pname:depthSubImage identifies the depth image slink:XrSwapchainSubImage
   to be associated with motionVectorSubImage.
   The swapchain should be created with ename:XR_SWAPCHAIN_USAGE_SAMPLED_BIT

@@ -147,7 +147,7 @@ while (1)
 include::{generated}/api/handles/XrActionSet.adoc[]
 
 Action sets are application-defined collections of actions.
-They are attached to a given slink:XrSession with a
+They are attached to a given slink:XrSession with an
 flink:xrAttachSessionActionSets call.
 Enabled action sets are indicated by the application via flink:xrSyncActions
 depending on the current application context.
@@ -410,24 +410,7 @@ include::{generated}/validity/structs/XrActionCreateInfo.adoc[]
 The elink:XrActionType parameter takes one of the following values:
 
 include::{generated}/api/enums/XrActionType.adoc[]
-
-.Enumerant Descriptions
-****
-* ename:XR_ACTION_TYPE_BOOLEAN_INPUT.
-  The action can be passed to flink:xrGetActionStateBoolean to retrieve a
-  boolean value.
-* ename:XR_ACTION_TYPE_FLOAT_INPUT.
-  The action can be passed to flink:xrGetActionStateFloat to retrieve a
-  float value.
-* ename:XR_ACTION_TYPE_VECTOR2F_INPUT.
-  The action can be passed to flink:xrGetActionStateVector2f to retrieve a
-  2D float vector.
-* ename:XR_ACTION_TYPE_POSE_INPUT.
-  The action can be passed to flink:xrCreateActionSpace to create a space.
-* ename:XR_ACTION_TYPE_VIBRATION_OUTPUT.
-  The action can be passed to flink:xrApplyHapticFeedback to send a haptic
-  event to the runtime.
-****
+include::{generated}/api/enums/XrActionType.comments.adoc[]
 --
 
 

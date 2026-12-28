@@ -682,7 +682,7 @@ include::{generated}/api/protos/xrGetMarkerLengthML.adoc[]
 ****
 
 Get the size of the marker, defined as the length in meters per side.
-If the application created the detector while passing in a
+If the application created the detector while passing in an
 slink:XrMarkerDetectorSizeInfoML, this query may: be redundant.
 flink:xrGetMarkerLengthML is primarily intended to query for a runtime
 estimated size when an application did not indicate the expected size via
@@ -796,13 +796,7 @@ local space, and query the contents.
 
 [source,cpp]
 ----
-XrInstance instance;  // previously initialized
-XrSystemId systemId;  // previously initialized
 XrSession session;    // previously initialized
-XrSpace localSpace;   // previously initialized, e.g. from
-                      // XR_REFERENCE_SPACE_TYPE_LOCAL
-XrSpace viewSpace;    // previously initialized, e.g. from
-                      // XR_REFERENCE_SPACE_TYPE_VIEW
 
 // The function pointers are previously initialized using
 // xrGetInstanceProcAddr.
@@ -811,10 +805,7 @@ PFN_xrDestroyMarkerDetectorML xrDestroyMarkerDetectorML; // previously initializ
 PFN_xrSnapshotMarkerDetectorML xrSnapshotMarkerDetectorML; // previously initialized
 PFN_xrGetMarkerDetectorStateML xrGetMarkerDetectorStateML; // previously initialized
 PFN_xrGetMarkersML xrGetMarkersML; // previously initialized
-PFN_xrGetMarkerReprojectionErrorML xrGetMarkerReprojectionErrorML; // previously initialized
-PFN_xrGetMarkerLengthML xrGetMarkerLengthML; // previously initialized
 PFN_xrGetMarkerNumberML xrGetMarkerNumberML; // previously initialized
-PFN_xrGetMarkerStringML xrGetMarkerStringML; // previously initialized
 PFN_xrCreateMarkerSpaceML xrCreateMarkerSpaceML; // previously initialized
 
 
@@ -854,8 +845,6 @@ XrMarkerDetectorCreateInfoML createInfo {
 };
 
 CHK_XR(xrCreateMarkerDetectorML(session, &createInfo, &markerDetector));
-
-bool queryRunning = false;
 
 std::unordered_map <uint64_t, XrSpace> markerSpaceMap;
 

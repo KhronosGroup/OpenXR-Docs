@@ -67,7 +67,7 @@ The loader must: must clear the internal database of property pairs when
 flink:xrInitializeLoaderKHR is called with
 slink:XrLoaderInitInfoPropertiesEXT passed in an allowed way.
 (That is, the loader obeys only the properties passed in the most recent
-successful flink:xrInitializeLoaderKHR call that included a
+successful flink:xrInitializeLoaderKHR call that included an
 slink:XrLoaderInitInfoPropertiesEXT structure.)
 
 It is unspecified what happens to the properties if the loader is unloaded

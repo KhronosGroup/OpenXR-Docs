@@ -1451,7 +1451,6 @@ component "Bar" data.
 [source,cpp]
 ----
 XrInstance instance; // previously initialized
-XrSystemId systemId; // previously initialized
 XrSession session;   // previously initialized
 
 // The function pointers are previously initialized using xrGetInstanceProcAddr.
@@ -1493,8 +1492,6 @@ typedef struct XrSpatialEntityComponentDataBarBD
 
 // Create data provider for spatial sensing capability foo
 XrSenseDataProviderBD fooProvider;
-XrFutureEXT providerCreateFuture {XR_NULL_FUTURE_EXT};
-
 XrSenseDataProviderCreateInfoFooBD providerCreateInfoFoo {
     .type = XR_TYPE_SENSE_DATA_PROVIDER_CREATE_INFO_FOO_BD,
 };
@@ -1598,7 +1595,7 @@ auto queryFooSpatialEntities = [&]()
         CHK_XR(xrGetQueriedSenseDataBD(querySnapshotHandle, &queriedDataGetInfo, &queriedSenseData));
 
         // Process the data
-        for (int i = 0; i < queriedSenseData.stateCountOutput; ++i)
+        for (uint32_t i = 0; i < queriedSenseData.stateCountOutput; ++i)
         {
             // Process the spatial entities, and get spatial entity component data
             XrSpatialEntityIdBD entityId = queriedFooStates[i].entityId;
@@ -1616,7 +1613,7 @@ auto queryFooSpatialEntities = [&]()
                                                                 &componentTypeCountOutput, entityComponentTypes.data()));
 
                 // Check the entity component types and get the bar component data
-                for (int j = 0; j < componentTypeCountOutput; ++j)
+                for (uint32_t j = 0; j < componentTypeCountOutput; ++j)
                 {
                     if (entityComponentTypes[j] == XR_SPATIAL_ENTITY_COMPONENT_TYPE_BAR_BD)
                     {
@@ -1709,10 +1706,8 @@ location component data's coordinate system.
 
 [source,cpp]
 ----
-XrSenseDataProviderBD provider;             // previously returned from xrCreateSenseDataProviderBD
 XrSenseDataSnapshotBD querySnapshotHandle;  // previously returned from xrQuerySenseDataCompleteBD
 XrSpace localSpace;                         // previously initialized, e.g. from XR_REFERENCE_SPACE_TYPE_LOCAL
-XrFrameState frameState;                    // previously returned from xrWaitFrame
 
 PFN_xrGetQueriedSenseDataBD xrGetQueriedSenseDataBD;                                   // previously initialized
 PFN_xrEnumerateSpatialEntityComponentTypesBD xrEnumerateSpatialEntityComponentTypesBD; // previously initialized
@@ -1720,14 +1715,14 @@ PFN_xrGetSpatialEntityComponentDataBD xrGetSpatialEntityComponentDataBD;        
 
 auto hasComponentType = [&](std::vector<XrSpatialEntityComponentTypeBD>& typeList, XrSpatialEntityComponentTypeBD type)->bool
 {
-    if(typeList.empty())
+    if (typeList.empty())
     {
         return false;
     }
 
-    for(int i = 0; i < typeList.size(); i++)
+    for (size_t i = 0; i < typeList.size(); i++)
     {
-        if(typeList[i] == type)
+        if (typeList[i] == type)
         {
             return true;
         }
@@ -1757,7 +1752,7 @@ if (queriedSenseData.stateCountOutput > 0)
     CHK_XR(xrGetQueriedSenseDataBD(querySnapshotHandle, &queriedDataGetInfo, &queriedSenseData));
 
     // Process the data
-    for (int i = 0; i < queriedSenseData.stateCountOutput; ++i)
+    for (uint32_t i = 0; i < queriedSenseData.stateCountOutput; ++i)
     {
         // Process the spatial entities, and get spatial entity component data
         XrSpatialEntityIdBD entityId = queriedEntityStates[i].entityId;

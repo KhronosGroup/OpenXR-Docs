@@ -211,8 +211,8 @@ during calls to flink:xrSyncActions, and queues an
 slink:XrEventDataInteractionRenderModelsChangedEXT event if it occurs.) That
 is, if an ID was previously enumerated with this function during the current
 session, but is no longer enumerated due to a change in interaction render
-models during an flink:xrSyncActions call, it is no longer valid to create a
-slink:XrRenderModelEXT from that basetype:XrRenderModelIdEXT.
+models during an flink:xrSyncActions call, it is no longer valid to create
+an slink:XrRenderModelEXT from that basetype:XrRenderModelIdEXT.
 
 Existing slink:XrRenderModelEXT handles already created from an ID that is
 no longer enumerated remain valid, but "inactive" and effectively useless.
@@ -642,10 +642,10 @@ XrInteractionRenderModelIdsEnumerateInfoEXT renderModelGetInfo {
 };
 
 uint32_t numModels{0};
-CHK_XR(pfnEnumerateInteractionRenderModelIdsEXT(session, NULL, 0, &numModels,
+CHK_XR(pfnEnumerateInteractionRenderModelIdsEXT(session, &renderModelGetInfo, 0, &numModels,
                                                 NULL));
 std::vector<XrRenderModelIdEXT> interactionModelIds{XR_NULL_PATH, numModels};
-CHK_XR(pfnEnumerateInteractionRenderModelIdsEXT(session, NULL, numModels,
+CHK_XR(pfnEnumerateInteractionRenderModelIdsEXT(session, &renderModelGetInfo, numModels,
                                                 &numModels,
                                                 interactionModelIds.data()));
 

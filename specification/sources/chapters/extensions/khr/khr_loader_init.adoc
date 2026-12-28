@@ -28,7 +28,7 @@ OpenXR calls except flink:xrGetInstanceProcAddr.
 
 This function exists as part of the loader library that the application is
 using and the loader must: pass calls to flink:xrInitializeLoaderKHR to the
-active runtime, and all enabled API layers that expose a
+active runtime, and all enabled API layers that expose an
 flink:xrInitializeLoaderKHR function exposed either through their manifest,
 or through their implementation of flink:xrGetInstanceProcAddr.
 

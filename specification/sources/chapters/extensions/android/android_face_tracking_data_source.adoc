@@ -1,0 +1,315 @@
+// Copyright (c) 2025-2026, Google LLC
+//
+// SPDX-License-Identifier: CC-BY-4.0
+
+include::{generated}/meta/XR_ANDROID_face_tracking_data_source.adoc[]
+
+*Last Modified Date*::
+    2025-12-16
+
+*IP Status*::
+    No known IP claims.
+
+*Contributors*::
+    Kenny Vercaemer, Google +
+    Yinglei Zhang, Google +
+    Nihav Jain, Google +
+    Spencer Quin, Google +
+
+==== Overview
+
+This extension enables applications to get face tracking data from multiple
+data sources.
+
+==== Query supported data sources
+
+Applications call flink:xrEnumerateFaceTrackingDataSourcesANDROID to get the
+list of supported face tracking data sources.
+
+[open,refpage='xrEnumerateFaceTrackingDataSourcesANDROID',type='protos',desc='Enumerate supported face tracking data sources.',xrefs='XrFaceTrackingDataSourceANDROID']
+--
+The flink:xrEnumerateFaceTrackingDataSourcesANDROID function is defined as:
+
+include::{generated}/api/protos/xrEnumerateFaceTrackingDataSourcesANDROID.adoc[]
+
+.Parameter Descriptions
+****
+* pname:instance is a handle to an slink:XrInstance.
+* pname:systemId is the basetype:XrSystemId for which the face tracking data
+  sources will be enumerated.
+* pname:supportedDataSourceCapacityInput is the capacity of the
+  pname:supportedDataSources array, or 0 to indicate a request to retrieve
+  the required capacity.
+* pname:supportedDataSourceCountOutput is the number of supported data
+  sources, or the required capacity in the case that
+  pname:supportedDataSourceCapacityInput is insufficient.
+* pname:supportedDataSources is an array of
+  elink:XrFaceTrackingDataSourceANDROID.
+  It can: be code:NULL if pname:supportedDataSourceCapacityInput is 0.
+* See the <<fundamentals-buffer-size-parameters>> section for a detailed
+  description of retrieving the required pname:supportedDataSources size.
+****
+
+The application can: enumerate the list of data sources supported by the
+system by calling the flink:xrEnumerateFaceTrackingDataSourcesANDROID
+function.
+
+If slink:XrSystemFaceTrackingPropertiesANDROID::pname:supportsFaceTracking
+is ename:XR_TRUE then the runtime must: also return
+ename:XR_FACE_TRACKING_DATA_SOURCE_IMAGE_ANDROID from
+flink:xrEnumerateFaceTrackingDataSourcesANDROID.
+
+If slink:XrSystemFaceTrackingPropertiesANDROID::pname:supportsFaceTracking
+is ename:XR_FALSE then the runtime must: not return any data sources from
+flink:xrEnumerateFaceTrackingDataSourcesANDROID.
+
+The runtime must: return the data sources in order from highest to lowest
+runtime preference.
+The preference is determined by the quality (confidence) of tracking data
+produced and the power profile of the data source.
+
+Runtimes must: always return identical buffer contents from this enumeration
+for the given pname:systemId and for the lifetime of the pname:instance.
+
+include::{generated}/validity/protos/xrEnumerateFaceTrackingDataSourcesANDROID.adoc[]
+--
+
+[open,refpage='XrFaceTrackingDataSourceANDROID',type='enums',desc='Face tracking data sources',xrefs='xrEnumerateFaceTrackingDataSourcesANDROID']
+--
+The elink:XrFaceTrackingDataSourceANDROID enumeration identifies the
+different data sources for face tracking.
+
+include::{generated}/api/enums/XrFaceTrackingDataSourceANDROID.adoc[]
+
+The enumerants have the following meanings:
+
+include::{generated}/api/enums/XrFaceTrackingDataSourceANDROID.comments.adoc[]
+--
+
+==== Configuring data sources
+
+[open,refpage='XrFaceTrackingDataSourceInfoANDROID',type='structs',desc='Information to configure the data sources for a face tracker',xrefs='xrCreateFaceTrackerANDROID']
+--
+The slink:XrFaceTrackingDataSourceInfoANDROID structure is described as
+follows:
+
+include::{generated}/api/structs/XrFaceTrackingDataSourceInfoANDROID.adoc[]
+
+.Member Descriptions
+****
+* pname:type is the elink:XrStructureType of this structure.
+* pname:next is code:NULL or a pointer to the next structure in a structure
+  chain.
+  No such structures are defined in core OpenXR or this extension.
+* pname:requestedDataSourceCount is the number of data sources requested by
+  the application.
+* pname:requestedDataSources is an array of
+  elink:XrFaceTrackingDataSourceANDROID values, specifying the data sources
+  requested by the application.
+****
+
+The slink:XrFaceTrackingDataSourceInfoANDROID structure describes the data
+sources to create an slink:XrFaceTrackerANDROID handle.
+
+An application may: pass an slink:XrFaceTrackingDataSourceInfoANDROID
+structure in the next chain of an slink:XrFaceTrackerCreateInfoANDROID
+structure to request one or more data sources for face tracking when calling
+flink:xrCreateFaceTrackerANDROID.
+
+If the application passes zero data sources, or any of the data sources were
+not enumerated by flink:xrEnumerateFaceTrackingDataSourcesANDROID, then the
+runtime must: return ename:XR_ERROR_VALIDATION_FAILURE.
+
+If the user has not granted all the required permissions for all of the
+requested data sources, then the runtime must: return
+ename:XR_ERROR_PERMISSION_INSUFFICIENT from
+flink:xrCreateFaceTrackerANDROID.
+
+The required permissions for each data source are defined as follows:
+
+* ename:XR_FACE_TRACKING_DATA_SOURCE_IMAGE_ANDROID requires the
+  `android.permission.FACE_TRACKING` permission.
+* ename:XR_FACE_TRACKING_DATA_SOURCE_AUDIO_ANDROID requires the
+  `android.permission.RECORD_AUDIO` permission.
+* ename:XR_FACE_TRACKING_DATA_SOURCE_MULTIMODAL_ANDROID requires both
+  `android.permission.FACE_TRACKING` and `android.permission.RECORD_AUDIO`
+  permissions.
+
+The runtime must: interpret the
+slink:XrFaceTrackingDataSourceInfoANDROID::pname:requestedDataSources array
+as highest preference to lowest preference by the application.
+The runtime must: produce tracking data using the first requested data
+source that still complies with the required permissions.
+If a permission is revoked during the tracker lifetime, causing a data
+source to be no longer usable, the runtime must: continue attempting to use
+the next highest preference data source.
+If none of the requested data sources are usable, the runtime must: set
+slink:XrFaceStateANDROID::pname:isValid to ename:XR_FALSE in calls to
+flink:xrGetFaceStateANDROID and other fields are considered undefined.
+
+include::{generated}/validity/structs/XrFaceTrackingDataSourceInfoANDROID.adoc[]
+--
+
+[IMPORTANT]
+.Permissions
+====
+Android applications must: have the permissions they intend to request
+listed in their manifest.
+The android.permission.FACE_TRACKING permission is considered a dangerous
+permission.
+The android.permission.RECORD_AUDIO permission is considered a dangerous
+permission.
+The application must: request the permissions at runtime to use these
+functions:
+
+* flink:xrCreateFaceTrackerANDROID
+
+(protection level: dangerous)
+====
+
+[open,refpage='XrFaceTrackingDataSourceStateANDROID',type='structs',desc='Data source state for face tracking',xrefs='xrGetFaceStateANDROID']
+--
+The slink:XrFaceTrackingDataSourceStateANDROID structure is described as
+follows:
+
+include::{generated}/api/structs/XrFaceTrackingDataSourceStateANDROID.adoc[]
+
+.Member Descriptions
+****
+* pname:type is the elink:XrStructureType of this structure.
+* pname:next is code:NULL or a pointer to the next structure in a structure
+  chain.
+  No such structures are defined in core OpenXR or this extension.
+* pname:dataSource is the elink:XrFaceTrackingDataSourceANDROID used to
+  produce the face tracking data.
+****
+
+An application can: chain an slink:XrFaceTrackingDataSourceStateANDROID
+structure to an slink:XrFaceStateANDROID structure passed to
+flink:xrGetFaceStateANDROID to query the data source used to produce the
+face tracking data for that call.
+
+include::{generated}/validity/structs/XrFaceTrackingDataSourceStateANDROID.adoc[]
+--
+
+==== Example code for face tracking with data source.
+
+[source,cpp]
+----
+XrInstance instance; // previously initialized
+XrSystemId systemId; // previously initialized
+XrSession session; // previously initialized, e.g. created at app startup.
+
+// The function pointers are previously initialized using xrGetInstanceProcAddr.
+PFN_xrCreateFaceTrackerANDROID xrCreateFaceTrackerANDROID; // previously initialized
+PFN_xrDestroyFaceTrackerANDROID xrDestroyFaceTrackerANDROID; // previously initialized
+PFN_xrGetFaceStateANDROID xrGetFaceStateANDROID; // previously initialized
+PFN_xrEnumerateFaceTrackingDataSourcesANDROID xrEnumerateFaceTrackingDataSourcesANDROID; // previously initialized
+bool (*requestPermission)(const char* permission);
+
+// Inspect data sources supported by the system.
+uint32_t dataSourcesCount = 0;
+CHK_XR(xrEnumerateFaceTrackingDataSourcesANDROID(instance, systemId, dataSourcesCount,
+       &dataSourcesCount, nullptr));
+std::vector<XrFaceTrackingDataSourceANDROID> dataSources(dataSourcesCount);
+CHK_XR(xrEnumerateFaceTrackingDataSourcesANDROID(instance, systemId, dataSourcesCount,
+       &dataSourcesCount, dataSources.data()));
+
+if (dataSources.size() == 0) {
+  // System does not support face tracking at all ...
+  return;
+}
+
+auto requestDataSourcePermissions = [requestPermission](XrFaceTrackingDataSourceANDROID dataSource) {
+  switch (dataSource) {
+    case XR_FACE_TRACKING_DATA_SOURCE_IMAGE_ANDROID:
+      return requestPermission("android.permission.FACE_TRACKING");
+    case XR_FACE_TRACKING_DATA_SOURCE_AUDIO_ANDROID:
+      return requestPermission("android.permission.RECORD_AUDIO");
+    case XR_FACE_TRACKING_DATA_SOURCE_MULTIMODAL_ANDROID:
+      return requestPermission("android.permission.FACE_TRACKING") &&
+             requestPermission("android.permission.RECORD_AUDIO");
+    default:
+      return false;
+  }
+};
+
+// Request permissions and remove data sources that are not granted.
+for (uint32_t i = 0; i < dataSources.size();) {
+  if (requestDataSourcePermissions(dataSources[i])) {
+    ++i;
+    continue;
+  }
+
+  dataSources.erase(dataSources.begin() + i);
+}
+
+if (dataSources.size() == 0) {
+  // User denied all permissions, face tracker unavailable.
+  return;
+}
+
+// Create face tracker with requested data sources.
+XrFaceTrackerANDROID faceTracker {XR_NULL_HANDLE};
+XrFaceTrackingDataSourceInfoANDROID faceTrackerModeInfo {
+  .type = XR_TYPE_FACE_TRACKING_DATA_SOURCE_INFO_ANDROID,
+  .next = nullptr,
+  .requestedDataSourceCount = static_cast<uint32_t>(dataSources.size()),
+  .requestedDataSources = dataSources.data(),
+};
+XrFaceTrackerCreateInfoANDROID createInfo{
+  .type = XR_TYPE_FACE_TRACKER_CREATE_INFO_ANDROID,
+  .next = &faceTrackerModeInfo,
+};
+CHK_XR(xrCreateFaceTrackerANDROID(session, &createInfo, &faceTracker));
+
+XrFaceTrackingDataSourceStateANDROID dataSourceState {
+  .type = XR_TYPE_FACE_TRACKING_DATA_SOURCE_STATE_ANDROID,
+  .next = nullptr,
+};
+float faceExpressionParameters[XR_FACE_PARAMETER_COUNT_ANDROID];
+
+XrFaceStateANDROID faceState {
+  .type = XR_TYPE_FACE_STATE_ANDROID,
+  .next = &dataSourceState,
+  .parametersCapacityInput = XR_FACE_PARAMETER_COUNT_ANDROID,
+  .parameters = faceExpressionParameters,
+};
+
+while (1) {
+  // ...
+  // For every frame in the frame loop
+  // ...
+  XrFrameState frameState; // previously returned from xrWaitFrame
+
+  XrFaceStateGetInfoANDROID faceGetInfo {
+    .type = XR_TYPE_FACE_STATE_GET_INFO_ANDROID,
+    .next = nullptr,
+    .time = frameState.predictedDisplayTime,
+  };
+
+  CHK_XR(xrGetFaceStateANDROID(faceTracker, &faceGetInfo, &faceState));
+  if (faceState.isValid) {
+    for (uint32_t i = 0; i < XR_FACE_PARAMETER_COUNT_ANDROID; ++i) {
+      // parameters[i] contains a weight of specific blend shape
+    }
+
+    // If the system changes data source because of permission changes,
+    // handle the new data source ...
+    switch (dataSourceState.dataSource) {
+      default:
+        break;
+    }
+  }
+}
+
+// after usage
+CHK_XR(xrDestroyFaceTrackerANDROID(faceTracker));
+----
+
+include::{generated}/interfaces/XR_ANDROID_face_tracking_data_source.adoc[leveloffset=1]
+
+==== Version History
+
+* Revision 1, 2024-10-07 (Kenny Vercaemer)
+** Initial extension description

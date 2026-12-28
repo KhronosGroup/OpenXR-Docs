@@ -24,7 +24,6 @@ SPDX-License-Identifier: Apache-2.0 OR MIT
     </enums>
 
     <types>
-
         <type category="define">
 #if !defined(XR_DEFINE_HANDLE)
 #if (XR_PTR_SIZE == 8)
@@ -42,7 +41,6 @@ SPDX-License-Identifier: Apache-2.0 OR MIT
         <type name="XrStructureType" category="enum"/>
 
         <type requires="openxr_platform_defines" name="void"/>
-        <type requires="openxr_platform_defines" name="char"/>
 
         <type category="struct" name="XrInputParamInfo">
             <member values="XR_TYPE_INPUT_PARAM_INFO"><type>XrStructureType</type> <name>type</name></member>

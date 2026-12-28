@@ -97,7 +97,7 @@ view configuration.
 [open,refpage='XrSecondaryViewConfigurationSwapchainCreateInfoMSFT',desc='Hint to runtime that the created swapchain image will be used for given secondary view configuration.',type='structs',xrefs='XrSwapchainCreateInfo']
 --
 When an application creates swapchain images for a secondary view
-configuration, it can: chain a
+configuration, it can: chain an
 slink:XrSecondaryViewConfigurationSwapchainCreateInfoMSFT structure to
 slink:XrSwapchainCreateInfo when calling flink:xrCreateSwapchain.
 This hints to the runtime that the created swapchain image will be submitted
@@ -181,8 +181,8 @@ The runtime then tells the application at each flink:xrWaitFrame function
 call which of the enabled secondary view configurations are active for that
 frame.
 When extension structure slink:XrSecondaryViewConfigurationFrameStateMSFT is
-chained to the slink:XrFrameState::next pointer, the runtime writes into
-this structure the state of each enabled secondary view configuration.
+chained to the slink:XrFrameState::pname:next pointer, the runtime writes
+into this structure the state of each enabled secondary view configuration.
 
 [open,refpage='XrSecondaryViewConfigurationFrameStateMSFT',desc='Extension structure to xrWaitFrame to return a list of secondary view configuration states.',type='structs',xrefs='XrFrameState']
 --
@@ -271,7 +271,7 @@ include::{generated}/validity/structs/XrSecondaryViewConfigurationStateMSFT.adoc
 ==== Locate and inspect view states of secondary view configurations
 
 When the application calls flink:xrLocateViews, it can: use
-slink:XrViewLocateInfo::viewConfigurationType field to query the view
+slink:XrViewLocateInfo::pname:viewConfigurationType field to query the view
 locations and projections for any enabled elink:XrViewConfigurationType for
 the running session.
 
@@ -363,7 +363,7 @@ include::{generated}/api/structs/XrSecondaryViewConfigurationLayerInfoMSFT.adoc[
 * pname:layerCount is the number of composition layers in this frame for the
   secondary view configuration type.
   The maximum supported layer count is identified by
-  slink:XrSystemGraphicsProperties::maxLayerCount.
+  slink:XrSystemGraphicsProperties::pname:maxLayerCount.
   If layerCount is greater than the maximum supported layer count then
   ename:XR_ERROR_LAYER_LIMIT_EXCEEDED is returned.
 * pname:layers is a pointer to an array of

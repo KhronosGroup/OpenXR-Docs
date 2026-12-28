@@ -11,15 +11,7 @@ SPDX-License-Identifier: Apache-2.0 OR MIT
         <tag name="KHR" author="Khronos" contact="Brent Insko @insko"/>
     </tags>
 
-    <types>
-        <type name="openxr_platform_defines" category="include">#include "openxr_platform_defines.h"</type>
-
-    </types>
-
     <feature api="openxr" name="XR_VERSION_1_0" number="1.0">
-        <require comment="Header boilerplate">
-            <type name="openxr_platform_defines"/>
-        </require>
     </feature>
 
     <extensions>

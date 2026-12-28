@@ -122,8 +122,8 @@ slink:XrEventDataSpaceDiscoveryResultsAvailableMETA events depending on the
 Spatial Entities found.
 
 If and only if the runtime returns ename:XR_SUCCESS, the runtime must: queue
-a single slink:XrEventDataSpaceDiscoveryCompleteMETA event identified with a
-slink:XrEventDataSpaceDiscoveryCompleteMETA::pname:requestId matching the
+a single slink:XrEventDataSpaceDiscoveryCompleteMETA event identified with
+an slink:XrEventDataSpaceDiscoveryCompleteMETA::pname:requestId matching the
 pname:requestId value output by this function, referred to as the
 "corresponding completion event." The
 slink:XrEventDataSpaceDiscoveryCompleteMETA event is queued after all

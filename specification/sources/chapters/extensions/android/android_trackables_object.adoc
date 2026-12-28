@@ -63,7 +63,7 @@ include::{generated}/api/structs/XrTrackableObjectConfigurationANDROID.adoc[]
 ****
 
 * The application can: configure the slink:XrTrackableTrackerANDROID to
-  track only a subset of supported objects by adding a
+  track only a subset of supported objects by adding an
   slink:XrTrackableObjectConfigurationANDROID structure to the
   slink:XrTrackableTrackerCreateInfoANDROID::pname:next chain.
 * The runtime must: filter the output from flink:xrGetAllTrackablesANDROID

@@ -5,7 +5,7 @@
 include::{generated}/meta/XR_EXT_spatial_container.adoc[]
 
 *Last Modified Date*::
-    2026-08-06
+    2026-10-26
 
 *IP Status*::
     No known IP claims.
@@ -13,6 +13,7 @@ include::{generated}/meta/XR_EXT_spatial_container.adoc[]
 *Contributors*::
     Jared Finder, Google +
     Andreas Loeve Selvik, Meta Platforms +
+    Jonathan Wright, Meta Platforms +
     Lachlan Ford, Google +
     Cass Everitt, Meta Platforms +
     Adam Gousetis, Meta Platforms +
@@ -24,7 +25,6 @@ include::{generated}/meta/XR_EXT_spatial_container.adoc[]
     Jakob Bornecrantz, NVIDIA +
     Jian Zhang, ByteDance +
     John Kearney, Meta Platforms +
-    Jonathan Wright, Meta Platforms +
     Junfeng She, ByteDance +
     Kenny Vercaemer, Google +
     Kurtis Eveleigh, Qualcomm +
@@ -149,6 +149,10 @@ request a bounds mode of
 ename:XR_SPATIAL_CONTAINER_BOUNDS_MODE_IMMERSIVE_EXT before requesting to
 show a spatial container.
 
+Runtimes must: return ename:XR_ERROR_VALIDATION_FAILURE if
+slink:XrSpatialContainerCreateInfoEXT::pname:graphicsPresentation is not
+supported on pname:session and therefore not returned from
+flink:xrEnumerateSupportedSpatialContainerGraphicsPresentationsEXT.
 Runtimes must: return ename:XR_ERROR_VALIDATION_FAILURE if any dimension of
 slink:XrSpatialContainerCreateInfoEXT::pname:suggestedBounds is negative,
 infinite, or not a number.
@@ -310,7 +314,7 @@ While a spatial container is not visible or destroyed, the spatial container
 space must: be <<spaces-action-spaces-lifetime,unlocatable>> relative to
 other spaces.
 slink:XrSpaceLocation::pname:locationFlags and
-slink:XrViewState::viewStateFlags will be 0.
+slink:XrViewState::pname:viewStateFlags will be 0.
 
 include::{generated}/validity/protos/xrCreateSpatialContainerSpaceEXT.adoc[]
 --
@@ -557,7 +561,7 @@ and runtime initiated changes.
 A runtime may: delay rendering a container for a few frames after queuing
 this event with pname:visible set to ename:XR_TRUE to avoid displaying an
 empty container and provide the app time to submit its initial content.
-During this time, slink:XrSpatialContainerStateEXT::visible will be
+During this time, slink:XrSpatialContainerStateEXT::pname:visible will be
 ename:XR_TRUE.
 Runtimes should: not delay rendering a container for over 0.5 seconds.
 
@@ -1003,12 +1007,12 @@ flink:xrCreateSession.
 
 include::{generated}/api/structs/XrSessionCreateInfoSpatialContainersEXT.adoc[]
 
-When spatial container support is enabled, an slink:XrSession behaves
-differently.
+When spatial container support is enabled for a session, that
+slink:XrSession behaves differently.
 This is because when using spatial containers the session no longer presents
 image content on the display(s), the spatial containers do so instead.
-Therefore, when this extension is enabled a session is effectively
-"headless".
+Therefore, when spatial container support is enabled for a session that
+session is effectively "headless".
 Unlike other headless extensions, apps can: submit image data through the
 spatial containers.
 
@@ -1101,8 +1105,8 @@ session.
 [NOTE]
 .Note
 ====
-When spatial containers are enabled, a session transitions between only two
-states: ename:XR_SESSION_STATE_IDLE (running) and
+When spatial containers are enabled for a session, that session transitions
+between only two states: ename:XR_SESSION_STATE_IDLE (running) and
 ename:XR_SESSION_STATE_LOSS_PENDING (not running).
 As a result, runtimes no longer return ename:XR_ERROR_SESSION_RUNNING or
 ename:XR_ERROR_SESSION_NOT_RUNNING.
@@ -1317,3 +1321,5 @@ include::{generated}/interfaces/XR_EXT_spatial_container.adoc[leveloffset=1]
 
 * Revision 1, 2026-08-06 (Jared Finder, Google)
 ** Initial extension description
+* Revision 2, 2026-10-26 (Jared Finder, Google)
+** Added error condition to flink:xrCreateSpatialContainerEXT

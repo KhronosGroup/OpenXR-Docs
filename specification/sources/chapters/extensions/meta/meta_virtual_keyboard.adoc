@@ -450,7 +450,7 @@ Each frame update the application should: check for any textures that are
 updated by the runtime (e.g. when new swipe suggestion words are available).
 The application should: first get the texture IDs that have updated contents
 (are "dirty") by calling flink:xrGetVirtualKeyboardDirtyTexturesMETA.
-Then for each texture ID received, the application should: create a
+Then for each texture ID received, the application should: create an
 slink:XrVirtualKeyboardTextureDataMETA structure and call
 flink:xrGetVirtualKeyboardTextureDataMETA to get the pixel data to update
 the corresponding texture created by the render system using the id
@@ -624,7 +624,7 @@ Since the application has control over how collision should be handled
 between the keyboard and other objects in the scene, it is up to the
 application to decide when to send input to the virtual keyboard.
 Per frame, for every input source the application wants to be applied to the
-keyboard, the application should: create a
+keyboard, the application should: create an
 slink:XrVirtualKeyboardInputInfoMETA and call
 flink:xrSendVirtualKeyboardInputMETA while also supplying the root pose of
 the interaction source.
@@ -636,7 +636,7 @@ keyboard and improves keyboard input perception.
 This is sometimes referred to as poke limiting.
 
 To aid features like auto complete or whole word deletion, before sending
-input applications should: populate a
+input applications should: populate an
 slink:XrVirtualKeyboardTextContextChangeInfoMETA structure and call
 flink:xrChangeVirtualKeyboardTextContextMETA to supply the runtime with the
 application's text context prior to the input cursor.

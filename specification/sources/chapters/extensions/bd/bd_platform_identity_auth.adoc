@@ -1,0 +1,615 @@
+// Copyright (c) 2026 ByteDance
+//
+// SPDX-License-Identifier: CC-BY-4.0
+
+include::{generated}/meta/XR_BD_platform_identity_auth.adoc[]
+
+*Last Modified Date*::
+    2026-06-25
+
+*IP Status*::
+    No known IP claims.
+
+*Contributors*::
+    Ya Huang, ByteDance +
+    Zhipeng Liu, ByteDance +
+    Shuai Liu, ByteDance +
+    Praveen Babu J D, ByteDance +
+    Jimmy Alamparambil, ByteDance +
+    Junyi Wang, ByteDance +
+    Junfeng She, ByteDance
+
+==== Overview
+
+This extension provides a platform identity handle managed by the runtime
+and authorization request and state notification flows for XR functionality
+associated with platform accounts.
+The runtime handles platform account authentication internally.
+It is intended for XR features that rely on platform account context, such
+as shared anchors, cloud synchronization, collaboration, and other runtime
+services associated with platform accounts.
+
+This extension does not expose platform account identifiers, access tokens,
+refresh tokens, token expiration times, OAuth flows, JWT claims, identity
+provider details, or service-specific authorization scopes to the
+application.
+The contract visible to the application is an opaque identity handle, an
+overall authorization state, per-request authorization results,
+authorization state events, identity invalidation events, and common error
+results.
+
+==== Platform Identity Model
+
+An slink:XrPlatformIdentityBD is an opaque handle representing a platform
+account context managed by the runtime and associated with an
+slink:XrSession.
+Platform account identifiers and credential contents have no defined
+relationship to the slink:XrPlatformIdentityBD handle value.
+
+An application creates an slink:XrPlatformIdentityBD for the active platform
+account context known to the runtime.
+If no platform account is signed in, identity creation fails through the
+return value of flink:xrCreatePlatformIdentityBD.
+If the platform account context becomes unavailable or unusable, including
+when the user signs out, changes accounts, or runtime policy requires the
+account context to be re-established, the runtime must: invalidate the old
+identity and queue an slink:XrEventDataPlatformIdentityInvalidatedBD event.
+
+After a platform identity is invalidated, the application must: not use the
+corresponding slink:XrPlatformIdentityBD handle for new authorization
+requests or feature operations dependent on the account.
+The application is allowed to pass an otherwise valid
+slink:XrPlatformIdentityBD handle that refers to an invalidated platform
+identity to flink:xrDestroyPlatformIdentityBD to release associated
+resources.
+In this case, the identity's invalidation does not by itself prevent
+successful destruction.
+A runtime must: not silently rebind an invalidated identity to a different
+platform account.
+
+==== Authentication and Authorization Backend Compatibility
+
+This extension is agnostic to the authentication mechanism.
+It does not standardize a cloud authentication protocol or require all
+runtimes to use the same identity provider.
+A runtime may: use keyless authentication, OAuth, JWT, enterprise identity
+providers, role-based access control, or other platform account mechanisms
+internally.
+The runtime is the trust boundary between the OpenXR application and the
+platform account system.
+
+The runtime is responsible for platform account sign-in state, credential
+refresh, credential rotation, service authentication, policy evaluation, and
+any runtime-defined role-based access control (RBAC) or identity provider
+integration.
+Applications observe only whether a platform identity is able to be created,
+the current overall authorization state for XR functionality associated with
+platform accounts, and whether that identity is later invalidated.
+
+Feature-specific roles, quotas, service permissions, resource ownership, and
+service-specific failures are outside the scope of this extension and
+should: be defined by the corresponding XR feature extension or by
+runtime-defined service policy.
+
+[open,refpage='XrPlatformIdentityBD',type='handles',desc='Opaque platform identity handle managed by the runtime',xrefs='xrCreatePlatformIdentityBD xrRequestPlatformAuthorizationAsyncBD xrDestroyPlatformIdentityBD']
+--
+The slink:XrPlatformIdentityBD handle represents a platform account context
+managed by the runtime and associated with an slink:XrSession.
+
+include::{generated}/api/handles/XrPlatformIdentityBD.adoc[]
+--
+
+==== Create Platform Identity
+
+[open,refpage='xrCreatePlatformIdentityBD',type='protos',desc='Create a platform identity',xrefs='XrPlatformIdentityRequestInfoBD']
+--
+The flink:xrCreatePlatformIdentityBD function is defined as:
+
+include::{generated}/api/protos/xrCreatePlatformIdentityBD.adoc[]
+
+.Parameter Descriptions
+****
+* pname:session is the slink:XrSession.
+* pname:requestInfo is a pointer to an slink:XrPlatformIdentityRequestInfoBD
+  structure.
+* pname:identity is a pointer to a handle in which the created
+  slink:XrPlatformIdentityBD is returned.
+****
+
+This function creates an slink:XrPlatformIdentityBD for the current platform
+account context.
+This operation may: involve platform account service checks, runtime policy
+checks, or other implementation-defined work.
+If no platform account is signed in, the runtime must: return
+ename:XR_ERROR_PLATFORM_ACCOUNT_NOT_SIGNED_IN_BD.
+When flink:xrCreatePlatformIdentityBD returns ename:XR_SUCCESS, the runtime
+must: set pname:identity to a valid slink:XrPlatformIdentityBD handle.
+
+include::{generated}/validity/protos/xrCreatePlatformIdentityBD.adoc[]
+--
+
+[open,refpage='XrPlatformIdentityRequestInfoBD',type='structs',desc='Input for creating a platform identity',xrefs='xrCreatePlatformIdentityBD']
+--
+The slink:XrPlatformIdentityRequestInfoBD structure is defined as:
+
+include::{generated}/api/structs/XrPlatformIdentityRequestInfoBD.adoc[]
+
+.Member Descriptions
+****
+* pname:type is the elink:XrStructureType of this structure.
+* pname:next is code:NULL or a pointer to the next structure in a structure
+  chain.
+  No such structures are defined in core OpenXR or this extension.
+****
+
+This extension does not define any account selection fields in
+slink:XrPlatformIdentityRequestInfoBD.
+The runtime creates the identity for the current active platform account
+context.
+Future extensions are expected to extend this structure through the
+pname:next chain if explicit selection of a specific account context is
+required.
+
+include::{generated}/validity/structs/XrPlatformIdentityRequestInfoBD.adoc[]
+--
+
+==== Request Platform Authorization
+
+[open,refpage='xrRequestPlatformAuthorizationAsyncBD',type='protos',desc='Request overall platform account authorization asynchronously',xrefs='XrPlatformAuthorizationRequestInfoBD XrFutureEXT XrPlatformAuthorizationRequestCompletionBD']
+--
+The flink:xrRequestPlatformAuthorizationAsyncBD function is defined as:
+
+include::{generated}/api/protos/xrRequestPlatformAuthorizationAsyncBD.adoc[]
+
+.Parameter Descriptions
+****
+* pname:session is the slink:XrSession associated with pname:identity.
+* pname:identity is a valid slink:XrPlatformIdentityBD.
+* pname:requestInfo is a pointer to an
+  slink:XrPlatformAuthorizationRequestInfoBD structure.
+* pname:future is a pointer to an basetype:XrFutureEXT in which the runtime
+  returns the future associated with this authorization request.
+****
+
+This function starts an asynchronous authorization request for XR
+functionality associated with platform accounts and linked to
+pname:identity.
+When this function returns ename:XR_SUCCESS, the runtime must: set
+pname:future to a valid basetype:XrFutureEXT.
+The future is scoped to pname:session.
+The future is invalidated when pname:session or pname:identity is destroyed.
+
+The authorization operation may: involve system UI, platform account service
+checks, user consent, or runtime-defined policy evaluation.
+This extension does not define business capability scopes.
+
+This extension does not define a fixed timeout for authorization requests.
+While the runtime is waiting for user interaction, the future may: remain in
+the ename:XR_FUTURE_STATE_PENDING_EXT state.
+
+This function starts an asynchronous operation and creates a corresponding
+basetype:XrFutureEXT, usable with flink:xrPollFutureEXT and related
+functions.
+The return value of this function only indicates whether the parameters were
+acceptable to schedule the asynchronous operation.
+The corresponding completion function is
+flink:xrRequestPlatformAuthorizationCompleteBD, usable when the future
+returned by this function is in the ename:XR_FUTURE_STATE_READY_EXT state.
+If pname:identity is invalidated before the authorization operation
+completes, the runtime must: make the future ready with
+ename:XR_ERROR_PLATFORM_IDENTITY_INVALIDATED_BD as the future result.
+
+include::{generated}/validity/protos/xrRequestPlatformAuthorizationAsyncBD.adoc[]
+--
+
+[open,refpage='xrRequestPlatformAuthorizationCompleteBD',type='protos',desc='Complete an asynchronous platform authorization request',xrefs='XrPlatformAuthorizationRequestCompletionBD XrFutureEXT']
+--
+The flink:xrRequestPlatformAuthorizationCompleteBD function is defined as:
+
+include::{generated}/api/protos/xrRequestPlatformAuthorizationCompleteBD.adoc[]
+
+.Parameter Descriptions
+****
+* pname:session is the slink:XrSession passed to the corresponding
+  flink:xrRequestPlatformAuthorizationAsyncBD call.
+* pname:future is the basetype:XrFutureEXT returned by the corresponding
+  flink:xrRequestPlatformAuthorizationAsyncBD call.
+* pname:completion is a pointer to an
+  slink:XrPlatformAuthorizationRequestCompletionBD structure populated by
+  the runtime.
+****
+
+This is the completion function corresponding to the operation started by
+flink:xrRequestPlatformAuthorizationAsyncBD.
+Do not call until the pname:future is <<XrFutureStateEXT,READY>>.
+The runtime must: set
+slink:XrPlatformAuthorizationRequestCompletionBD::pname:futureResult to the
+result of the authorization request.
+When slink:XrPlatformAuthorizationRequestCompletionBD::pname:futureResult is
+ename:XR_SUCCESS,
+slink:XrPlatformAuthorizationRequestCompletionBD::pname:state is the
+resulting overall authorization state for the identity.
+User denial or dismissal of an authorization interaction is not an API
+execution failure and must: complete with ename:XR_SUCCESS and
+ename:XR_PLATFORM_AUTHORIZATION_STATE_NOT_AUTHORIZED_BD.
+
+include::{generated}/validity/protos/xrRequestPlatformAuthorizationCompleteBD.adoc[]
+--
+
+[open,refpage='XrPlatformAuthorizationRequestInfoBD',type='structs',desc='Input for requesting platform authorization',xrefs='xrRequestPlatformAuthorizationAsyncBD']
+--
+The slink:XrPlatformAuthorizationRequestInfoBD structure is defined as:
+
+include::{generated}/api/structs/XrPlatformAuthorizationRequestInfoBD.adoc[]
+
+.Member Descriptions
+****
+* pname:type is the elink:XrStructureType of this structure.
+* pname:next is code:NULL or a pointer to the next structure in a structure
+  chain.
+  No such structures are defined in core OpenXR or this extension.
+****
+
+This extension does not define feature-specific authorization request fields
+in slink:XrPlatformAuthorizationRequestInfoBD.
+The runtime requests or refreshes the overall authorization state for XR
+functionality associated with platform accounts.
+Future extensions are expected to extend this structure through the
+pname:next chain if a specific feature associated with platform accounts
+needs to provide additional authorization context.
+
+This extension intentionally does not define feature-specific scopes or
+authorization states for each scope.
+Doing so would require state tracking and event reporting for each scope,
+which is outside the scope of this extension.
+Feature-specific authorization requirements should: be handled by the
+corresponding feature extension or by runtime-defined platform policy.
+
+include::{generated}/validity/structs/XrPlatformAuthorizationRequestInfoBD.adoc[]
+--
+
+[open,refpage='XrPlatformAuthorizationRequestCompletionBD',type='structs',desc='Result of an asynchronous platform authorization request',xrefs='xrRequestPlatformAuthorizationCompleteBD XrPlatformAuthorizationStateBD']
+--
+The slink:XrPlatformAuthorizationRequestCompletionBD structure is defined
+as:
+
+include::{generated}/api/structs/XrPlatformAuthorizationRequestCompletionBD.adoc[]
+
+.Member Descriptions
+****
+* pname:type is the elink:XrStructureType of this structure.
+* pname:next is code:NULL or a pointer to the next structure in a structure
+  chain.
+  No such structures are defined in core OpenXR or this extension.
+* pname:futureResult is the elink:XrResult of the authorization operation.
+* pname:state is the resulting overall elink:XrPlatformAuthorizationStateBD
+  when pname:futureResult is ename:XR_SUCCESS.
+****
+
+.Future Return Codes
+****
+slink:XrPlatformAuthorizationRequestCompletionBD::pname:futureResult values:
+
+<<fundamentals-successcodes,Success>>::
+* ename:XR_SUCCESS
+* ename:XR_SESSION_LOSS_PENDING
+
+<<fundamentals-errorcodes,Failure>>::
+* ename:XR_ERROR_RUNTIME_FAILURE
+* ename:XR_ERROR_INSTANCE_LOST
+* ename:XR_ERROR_SESSION_LOST
+* ename:XR_ERROR_PLATFORM_IDENTITY_INVALIDATED_BD
+****
+
+This structure extends slink:XrFutureCompletionBaseHeaderEXT.
+It reports the result of one specific authorization request and must: not be
+used to infer later authorization state changes.
+
+include::{generated}/validity/structs/XrPlatformAuthorizationRequestCompletionBD.adoc[]
+--
+
+[open,refpage='XrPlatformAuthorizationStateBD',type='enums',desc='Platform authorization state',xrefs='xrRequestPlatformAuthorizationCompleteBD XrEventDataPlatformAuthorizationStateBD']
+--
+The elink:XrPlatformAuthorizationStateBD enumeration identifies the current
+overall platform authorization state associated with an
+slink:XrPlatformIdentityBD.
+
+include::{generated}/api/enums/XrPlatformAuthorizationStateBD.adoc[]
+include::{generated}/api/enums/XrPlatformAuthorizationStateBD.comments.adoc[]
+--
+
+==== Authorization and Identity Events
+
+[open,refpage='XrEventDataPlatformAuthorizationStateBD',type='structs',desc='Event reporting a platform authorization state change',xrefs='xrPollEvent XrPlatformAuthorizationStateBD']
+--
+The slink:XrEventDataPlatformAuthorizationStateBD structure is defined as:
+
+include::{generated}/api/structs/XrEventDataPlatformAuthorizationStateBD.adoc[]
+
+.Member Descriptions
+****
+* pname:type is the elink:XrStructureType of this structure.
+* pname:next is code:NULL or a pointer to the next structure in a structure
+  chain.
+* pname:identity is the slink:XrPlatformIdentityBD whose authorization state
+  is being reported.
+* pname:state is the current elink:XrPlatformAuthorizationStateBD.
+****
+
+A runtime must: queue this event when the authorization state changes for a
+valid identity as the result of an external platform or account change, such
+as account sign-out, authorization revocation, or a runtime policy change.
+This event is not the completion notification for a call to
+flink:xrRequestPlatformAuthorizationAsyncBD.
+The application must: use the corresponding basetype:XrFutureEXT and
+flink:xrRequestPlatformAuthorizationCompleteBD to obtain the result of an
+authorization request it initiated.
+
+If pname:state is ename:XR_PLATFORM_AUTHORIZATION_STATE_NOT_AUTHORIZED_BD,
+the application should: not start new operations dependent on the platform
+account.
+The identity remains valid, and the application may: request authorization
+again using the same identity.
+
+include::{generated}/validity/structs/XrEventDataPlatformAuthorizationStateBD.adoc[]
+--
+
+[open,refpage='XrEventDataPlatformIdentityInvalidatedBD',type='structs',desc='Event describing platform identity invalidation',xrefs='xrPollEvent XrPlatformIdentityInvalidationReasonBD']
+--
+The slink:XrEventDataPlatformIdentityInvalidatedBD structure is defined as:
+
+include::{generated}/api/structs/XrEventDataPlatformIdentityInvalidatedBD.adoc[]
+
+.Member Descriptions
+****
+* pname:type is the elink:XrStructureType of this structure.
+* pname:next is code:NULL or a pointer to the next structure in a structure
+  chain.
+* pname:identity is the invalidated slink:XrPlatformIdentityBD.
+* pname:reason is the elink:XrPlatformIdentityInvalidationReasonBD.
+****
+
+The runtime must: queue this event when it invalidates a platform identity.
+When this event is queued, pname:identity no longer represents a usable
+platform account context.
+If the application continues to call functions that depend on the
+invalidated identity, the runtime must: return
+ename:XR_ERROR_PLATFORM_IDENTITY_INVALIDATED_BD.
+
+include::{generated}/validity/structs/XrEventDataPlatformIdentityInvalidatedBD.adoc[]
+--
+
+[open,refpage='XrPlatformIdentityInvalidationReasonBD',type='enums',desc='Platform identity invalidation reason',xrefs='XrEventDataPlatformIdentityInvalidatedBD']
+--
+The elink:XrPlatformIdentityInvalidationReasonBD enumeration identifies the
+reason why an slink:XrPlatformIdentityBD was invalidated.
+
+include::{generated}/api/enums/XrPlatformIdentityInvalidationReasonBD.adoc[]
+include::{generated}/api/enums/XrPlatformIdentityInvalidationReasonBD.comments.adoc[]
+--
+
+==== Destroy Platform Identity
+
+[open,refpage='xrDestroyPlatformIdentityBD',type='protos',desc='Destroy a platform identity',xrefs='XrPlatformIdentityBD xrCancelFutureEXT xrRequestPlatformAuthorizationCompleteBD']
+--
+The flink:xrDestroyPlatformIdentityBD function is defined as:
+
+include::{generated}/api/protos/xrDestroyPlatformIdentityBD.adoc[]
+
+.Parameter Descriptions
+****
+* pname:identity is the slink:XrPlatformIdentityBD to destroy.
+****
+
+The application destroys a platform identity by calling this function.
+Destroying an slink:XrSession implicitly destroys any
+slink:XrPlatformIdentityBD handles that are children of that session.
+An invalidated but otherwise valid identity may: be destroyed by calling
+this function.
+The identity's invalidation does not by itself prevent successful
+destruction.
+The application should: cancel any pending authorization futures started for
+the identity by calling flink:xrCancelFutureEXT before destroying the
+identity.
+Destroying an identity invalidates any remaining authorization futures
+started for that identity.
+After such a future has been invalidated, any function using that future,
+including flink:xrPollFutureEXT and
+flink:xrRequestPlatformAuthorizationCompleteBD, must: return
+ename:XR_ERROR_FUTURE_INVALID_EXT.
+No future result is available for an authorization future invalidated by
+destroying its associated identity.
+
+include::{generated}/validity/protos/xrDestroyPlatformIdentityBD.adoc[]
+--
+
+==== Platform Authorization Required Error
+
+ename:XR_ERROR_PLATFORM_AUTHORIZATION_REQUIRED_BD is intended for feature
+commands dependent on the platform account that require an authorized
+slink:XrPlatformIdentityBD.
+Such commands may: return ename:XR_ERROR_PLATFORM_AUTHORIZATION_REQUIRED_BD
+when the provided slink:XrPlatformIdentityBD is valid but is not currently
+authorized, or when a previous authorization has been revoked.
+The application may: call flink:xrRequestPlatformAuthorizationAsyncBD to
+request or refresh authorization, wait for the returned future to become
+ready, and retrieve the result with
+flink:xrRequestPlatformAuthorizationCompleteBD before retrying the feature
+command.
+
+==== Application Workflow
+
+The following is the expected high-level application workflow:
+
+ . Create a platform identity by calling flink:xrCreatePlatformIdentityBD.
+ . If identity creation succeeds, request or refresh overall authorization
+   by calling flink:xrRequestPlatformAuthorizationAsyncBD.
+ . Poll the returned basetype:XrFutureEXT and call
+   flink:xrRequestPlatformAuthorizationCompleteBD when it becomes ready.
+ . Begin XR functionality dependent on the platform account only when the
+   completion reports ename:XR_SUCCESS and the resulting authorization state
+   is ename:XR_PLATFORM_AUTHORIZATION_STATE_AUTHORIZED_BD.
+ . If the completion reports
+   ename:XR_PLATFORM_AUTHORIZATION_STATE_NOT_AUTHORIZED_BD, do not start new
+   protected operations and optionally request authorization again.
+ . Process slink:XrEventDataPlatformAuthorizationStateBD events to respond
+   to authorization changes that occur independently of an application
+   request, such as an authorization revocation or runtime policy change.
+ . If an slink:XrEventDataPlatformIdentityInvalidatedBD event is received,
+   clear old application state associated with the account, destroy the old
+   identity, and create a new identity when appropriate.
+
+
+==== Sample Code
+
+===== Create platform identity and request authorization
+
+The following example code demonstrates the typical usage flow: create a
+platform identity, request platform authorization asynchronously, complete
+the request, handle external authorization state changes, handle identity
+invalidation events, and release resources.
+
+[source,cpp]
+----
+XrSession session; // previously initialized
+XrInstance instance; // previously initialized
+
+// The function pointers are previously initialized using xrGetInstanceProcAddr.
+PFN_xrCreatePlatformIdentityBD                    xrCreatePlatformIdentityBD;
+PFN_xrRequestPlatformAuthorizationAsyncBD         xrRequestPlatformAuthorizationAsyncBD;
+PFN_xrRequestPlatformAuthorizationCompleteBD      xrRequestPlatformAuthorizationCompleteBD;
+PFN_xrPollFutureEXT                               xrPollFutureEXT;
+PFN_xrCancelFutureEXT                             xrCancelFutureEXT;
+PFN_xrDestroyPlatformIdentityBD                   xrDestroyPlatformIdentityBD;
+
+XrPlatformIdentityBD identity = XR_NULL_HANDLE;
+XrPlatformIdentityRequestInfoBD identityInfo{
+    XR_TYPE_PLATFORM_IDENTITY_REQUEST_INFO_BD};
+
+XrResult identityResult =
+    xrCreatePlatformIdentityBD(session, &identityInfo, &identity);
+if (identityResult == XR_ERROR_PLATFORM_ACCOUNT_NOT_SIGNED_IN_BD)
+{
+    // Identity creation failed because no platform account is
+    // signed in. Prompt the user to sign in and retry.
+    return;
+}
+if (!XR_SUCCEEDED(identityResult))
+{
+    // Handle other errors from identity creation.
+    return;
+}
+
+XrPlatformAuthorizationRequestInfoBD authInfo{
+    XR_TYPE_PLATFORM_AUTHORIZATION_REQUEST_INFO_BD};
+XrFutureEXT authorizationFuture = XR_NULL_FUTURE_EXT;
+XrResult authRequestResult = xrRequestPlatformAuthorizationAsyncBD(
+    session, identity, &authInfo, &authorizationFuture);
+if (authRequestResult == XR_ERROR_PLATFORM_IDENTITY_INVALIDATED_BD)
+{
+    // The identity is no longer usable for operations dependent on the account.
+    xrDestroyPlatformIdentityBD(identity);
+    identity = XR_NULL_HANDLE;
+    return;
+}
+if (!XR_SUCCEEDED(authRequestResult))
+{
+    // Handle other errors from the authorization request.
+    return;
+}
+
+// Poll the future once. This does not block while the runtime waits for user
+// interaction with system authorization UI.
+XrFuturePollInfoEXT pollInfo{XR_TYPE_FUTURE_POLL_INFO_EXT};
+pollInfo.future = authorizationFuture;
+XrFuturePollResultEXT pollResult{XR_TYPE_FUTURE_POLL_RESULT_EXT};
+xrPollFutureEXT(instance, &pollInfo, &pollResult);
+
+if (pollResult.state == XR_FUTURE_STATE_READY_EXT)
+{
+    XrPlatformAuthorizationRequestCompletionBD completion{
+        XR_TYPE_PLATFORM_AUTHORIZATION_REQUEST_COMPLETION_BD};
+    XrResult completeResult = xrRequestPlatformAuthorizationCompleteBD(
+        session, authorizationFuture, &completion);
+    authorizationFuture = XR_NULL_FUTURE_EXT;
+
+    if (XR_SUCCEEDED(completeResult) &&
+        completion.futureResult == XR_SUCCESS &&
+        completion.state == XR_PLATFORM_AUTHORIZATION_STATE_AUTHORIZED_BD)
+    {
+        // Start XR operations dependent on the platform account.
+    }
+    else
+    {
+        // The request was denied or dismissed, or authorization was not
+        // granted. Do not start protected operations.
+    }
+}
+
+// Event loop: monitor authorization state changes not tied to this request
+// and identity invalidation events. eventDataBuffer was populated by xrPollEvent.
+extern XrEventDataBuffer eventDataBuffer; // previously received from xrPollEvent
+switch (eventDataBuffer.type)
+{
+case XR_TYPE_EVENT_DATA_PLATFORM_AUTHORIZATION_STATE_BD:
+{
+    const auto& event =
+        *reinterpret_cast<const XrEventDataPlatformAuthorizationStateBD*>(
+            &eventDataBuffer);
+    if (event.identity == identity &&
+        event.state == XR_PLATFORM_AUTHORIZATION_STATE_AUTHORIZED_BD)
+    {
+        // Authorization changed externally. Start or resume protected work
+        // only when appropriate for the application.
+    }
+    else if (event.identity == identity)
+    {
+        // Authorization was revoked or the account state changed externally.
+        // Do not start new protected operations.
+    }
+    break;
+}
+case XR_TYPE_EVENT_DATA_PLATFORM_IDENTITY_INVALIDATED_BD:
+{
+    const auto& event =
+        *reinterpret_cast<const XrEventDataPlatformIdentityInvalidatedBD*>(
+            &eventDataBuffer);
+    if (event.identity == identity)
+    {
+        // Clear application state associated with the account and release the handle.
+        if (authorizationFuture != XR_NULL_FUTURE_EXT)
+        {
+            XrFutureCancelInfoEXT cancelInfo{XR_TYPE_FUTURE_CANCEL_INFO_EXT};
+            cancelInfo.future = authorizationFuture;
+            xrCancelFutureEXT(instance, &cancelInfo);
+            authorizationFuture = XR_NULL_FUTURE_EXT;
+        }
+        xrDestroyPlatformIdentityBD(identity);
+        identity = XR_NULL_HANDLE;
+    }
+    break;
+}
+default:
+    break;
+}
+
+if (identity != XR_NULL_HANDLE)
+{
+    if (authorizationFuture != XR_NULL_FUTURE_EXT)
+    {
+        XrFutureCancelInfoEXT cancelInfo{XR_TYPE_FUTURE_CANCEL_INFO_EXT};
+        cancelInfo.future = authorizationFuture;
+        xrCancelFutureEXT(instance, &cancelInfo);
+    }
+    xrDestroyPlatformIdentityBD(identity);
+    identity = XR_NULL_HANDLE;
+}
+----
+
+include::{generated}/interfaces/XR_BD_platform_identity_auth.adoc[leveloffset=1]
+
+==== Version History
+
+* Revision 1, 2026-06-25 (Ya Huang)
+
+** Initial extension description

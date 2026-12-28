@@ -155,8 +155,8 @@ application's session to another.
 The application can: call flink:xrDestroySession at any time during the
 session life cycle, however, it must: stop using the slink:XrSession handle
 immediately in all threads and stop using any related resources.
-Therefore, it's typically undesirable to destroy <<session-running, a
-running session>> and instead it's recommended to wait for
+Therefore, it is typically undesirable to destroy <<session-running, a
+running session>> and instead it is recommended to wait for
 <<XR_SESSION_STATE_EXITING, ename:XR_SESSION_STATE_EXITING>> to destroy a
 session.
 

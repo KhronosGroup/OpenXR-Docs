@@ -98,7 +98,6 @@ include::{generated}/validity/structs/XrHandTrackingUnextrapolatedPosesMETA.adoc
 ==== Sample code
 [source,cpp]
 ----
-XrSession session; // previously initialized
 XrSpace worldSpace; // previously initialized, e.g. from
   // XR_REFERENCE_SPACE_TYPE_LOCAL
 XrFrameState frameState; // previously returned from xrWaitFrame

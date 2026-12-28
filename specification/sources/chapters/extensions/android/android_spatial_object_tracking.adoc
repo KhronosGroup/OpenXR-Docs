@@ -406,11 +406,11 @@ auto discoverSpatialEntities = [&](XrSpatialContextEXT spatialContext, XrTime ti
       .semanticLabelCount = static_cast<uint32_t>(semanticLabels.size()),
       .semanticLabels = semanticLabels.data(),
     };
-    queryResult.next = &semanticLabelsList;
+    bounded3DList.next = &semanticLabelsList;
 
     CHK_XR(xrQuerySpatialComponentDataEXT(completion.snapshot, &queryCond, &queryResult));
 
-    for (int32_t i = 0; i < queryResult.entityIdCountOutput; ++i) {
+    for (uint32_t i = 0; i < queryResult.entityIdCountOutput; ++i) {
       if (entityStates[i] != XR_SPATIAL_ENTITY_TRACKING_STATE_TRACKING_EXT) {
         continue;
       }

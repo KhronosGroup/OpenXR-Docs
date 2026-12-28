@@ -223,7 +223,7 @@ include::{generated}/api/structs/XrHandMeshUpdateInfoMSFT.adoc[]
 ****
 
 A runtime may: not maintain a full history of hand mesh data, therefore the
-returned slink:XrHandMeshMSFT might return data that's not exactly
+returned slink:XrHandMeshMSFT might return data that is not exactly
 corresponding to the pname:time input.
 If the runtime cannot return any tracking data for the given pname:time at
 all, it must: set slink:XrHandMeshMSFT::pname:isActive to ename:XR_FALSE for
@@ -281,7 +281,7 @@ The runtime must: set pname:indexBufferChanged and pname:vertexBufferChanged
 to reflect whether the index or vertex buffer's content are changed during
 the update.
 In this way, the application can easily avoid unnecessary processing of
-buffers when there's no new data.
+buffers when there is no new data.
 
 The hand mesh is represented in triangle lists and each triangle's vertices
 are in clockwise order when looking from outside of the hand.

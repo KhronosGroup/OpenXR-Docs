@@ -834,9 +834,9 @@ The flag bits have the following meanings:
   field's pname:position field contains valid data.
   When a space location loses tracking, runtimes should: continue to provide
   valid but untracked pname:position values that are inferred or last-known,
-  so long as it's still meaningful for the application to use that position,
-  clearing ename:XR_SPACE_LOCATION_POSITION_TRACKED_BIT until positional
-  tracking is recovered.
+  so long as it is still meaningful for the application to use that
+  position, clearing ename:XR_SPACE_LOCATION_POSITION_TRACKED_BIT until
+  positional tracking is recovered.
   Applications must: not read the pname:pose field's pname:position if this
   flag is unset.
 * ename:XR_SPACE_LOCATION_ORIENTATION_TRACKED_BIT indicates that the
@@ -848,14 +848,14 @@ The flag bits have the following meanings:
   For a space location tracking an object whose orientation is no longer
   known during tracking loss (e.g. an observed QR code), runtimes should:
   continue to provide valid but untracked pname:orientation values, so long
-  as it's still meaningful for the application to use that orientation.
+  as it is still meaningful for the application to use that orientation.
 * ename:XR_SPACE_LOCATION_POSITION_TRACKED_BIT indicates that the pname:pose
   field's pname:position field represents an actively tracked position.
   When a space location loses tracking, runtimes should: continue to provide
   valid but untracked pname:position values that are inferred or last-known,
   e.g. based on neck model updates, inertial dead reckoning, or a last-known
-  position, so long as it's still meaningful for the application to use that
-  position.
+  position, so long as it is still meaningful for the application to use
+  that position.
 ****
 --
 

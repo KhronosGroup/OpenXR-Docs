@@ -88,7 +88,7 @@ slink:XrSceneComponentsMSFT structure to which an slink:XrSceneMarkersMSFT
 structure can: be chained.
 
 The input pname:sceneMarkerCapacityInput must: be equal to or greater than
-the corresponding slink:XrSceneComponentsMSFT::componentCapacityInput,
+the corresponding slink:XrSceneComponentsMSFT::pname:componentCapacityInput,
 otherwise the runtime must: return ename:XR_ERROR_SIZE_INSUFFICIENT.
 
 The actual count of elements returned in the array pname:sceneMarkers is
@@ -279,13 +279,13 @@ slink:XrSceneComponentsMSFT structure to which an
 slink:XrSceneMarkerQRCodesMSFT structure can: be chained.
 
 The pname:qrCodeCapacityInput must: be equal to or greater than the
-corresponding slink:XrSceneComponentsMSFT::componentCapacityInput, otherwise
-the runtime must: return the success code ename:XR_ERROR_SIZE_INSUFFICIENT
-from flink:xrGetSceneComponentsMSFT.
+corresponding slink:XrSceneComponentsMSFT::pname:componentCapacityInput,
+otherwise the runtime must: return the success code
+ename:XR_ERROR_SIZE_INSUFFICIENT from flink:xrGetSceneComponentsMSFT.
 
 The actual count of elements returned in the array pname:qrCodes is
 consistent to the extended slink:XrSceneComponentsMSFT structure and
-returned in slink:XrSceneComponentsMSFT::componentCountOutput.
+returned in slink:XrSceneComponentsMSFT::pname:componentCountOutput.
 
 include::{generated}/validity/structs/XrSceneMarkerQRCodesMSFT.adoc[]
 --

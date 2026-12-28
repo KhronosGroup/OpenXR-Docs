@@ -746,8 +746,8 @@ idiom>> for filling multiple buffers in a struct.
 Different scene component types may: have additional properties that can: be
 read by chaining additional structures to slink:XrSceneComponentsMSFT.
 Those additional structures must: have an array size that is at least as
-large as slink:XrSceneComponentsMSFT::componentCapacityInput, otherwise the
-runtime must: return ename:XR_ERROR_SIZE_INSUFFICIENT.
+large as slink:XrSceneComponentsMSFT::pname:componentCapacityInput,
+otherwise the runtime must: return ename:XR_ERROR_SIZE_INSUFFICIENT.
 
 - If ename:XR_SCENE_COMPONENT_TYPE_OBJECT_MSFT is passed to
   flink:xrGetSceneComponentsMSFT, then slink:XrSceneObjectsMSFT may be
@@ -957,7 +957,7 @@ include::{generated}/validity/structs/XrScenePlaneAlignmentFilterInfoMSFT.adoc[]
 --
 The runtime must: fill out the slink:XrSceneObjectsMSFT structure when
 included in the slink:XrSceneComponentsMSFT::pname:next chain.
-The slink:XrSceneComponentsGetInfoMSFT::componentType must: be
+The slink:XrSceneComponentsGetInfoMSFT::pname:componentType must: be
 ename:XR_SCENE_COMPONENT_TYPE_OBJECT_MSFT when slink:XrSceneObjectsMSFT is
 included in the next chain.
 If it is not, the ename:XR_ERROR_SCENE_COMPONENT_TYPE_MISMATCH_MSFT error
@@ -1057,7 +1057,7 @@ include::{generated}/api/enums/XrSceneObjectTypeMSFT.adoc[]
 --
 The runtime must: fill out the slink:XrScenePlanesMSFT structure when
 included in the slink:XrSceneComponentsMSFT::pname:next chain.
-The slink:XrSceneComponentsGetInfoMSFT::componentType must: be
+The slink:XrSceneComponentsGetInfoMSFT::pname:componentType must: be
 ename:XR_SCENE_COMPONENT_TYPE_PLANE_MSFT when slink:XrScenePlanesMSFT is
 included in the next chain.
 If it is not, the ename:XR_ERROR_SCENE_COMPONENT_TYPE_MISMATCH_MSFT error
@@ -1153,7 +1153,7 @@ include::{generated}/api/enums/XrScenePlaneAlignmentTypeMSFT.adoc[]
 --
 The runtime must: fill out the slink:XrSceneMeshesMSFT structure when
 included in the slink:XrSceneComponentsMSFT::pname:next chain.
-The slink:XrSceneComponentsGetInfoMSFT::componentType must: be
+The slink:XrSceneComponentsGetInfoMSFT::pname:componentType must: be
 ename:XR_SCENE_COMPONENT_TYPE_VISUAL_MESH_MSFT or
 ename:XR_SCENE_COMPONENT_TYPE_COLLIDER_MESH_MSFT when
 slink:XrSceneMeshesMSFT is included in the next chain.

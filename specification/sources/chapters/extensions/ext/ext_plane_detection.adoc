@@ -325,7 +325,7 @@ if the detector state reported by flink:xrGetPlaneDetectionStateEXT is not
 ename:XR_PLANE_DETECTION_STATE_DONE_EXT for the current query started by
 flink:xrBeginPlaneDetectionEXT.
 
-If the slink:XrPlaneDetectorGetInfoEXT::baseSpace is not locatable
+If the slink:XrPlaneDetectorGetInfoEXT::pname:baseSpace is not locatable
 ename:XR_ERROR_SPACE_NOT_LOCATABLE_EXT must: be returned.
 
 Once flink:xrBeginPlaneDetectionEXT is called again, the previous results
@@ -477,24 +477,9 @@ states of the plane detector.
 
 include::{generated}/api/enums/XrPlaneDetectionStateEXT.adoc[]
 
-.Enumerant Descriptions
-****
-* ename:XR_PLANE_DETECTION_STATE_NONE_EXT - The plane detector is not
-  actively looking for planes; call flink:xrBeginPlaneDetectionEXT to start
-  detection.
-* ename:XR_PLANE_DETECTION_STATE_PENDING_EXT - This plane detector is
-  currently looking for planes but not yet ready with results; call
-  flink:xrGetPlaneDetectionsEXT again, or call
-  flink:xrBeginPlaneDetectionEXT to restart with new filter parameters.
-* ename:XR_PLANE_DETECTION_STATE_DONE_EXT - This plane detector has finished
-  and results may: now be retrieved.
-  The results are valid until flink:xrBeginPlaneDetectionEXT or
-  flink:xrDestroyPlaneDetectorEXT are called.
-* ename:XR_PLANE_DETECTION_STATE_ERROR_EXT - An error occurred.
-  The query may: be tried again.
-* ename:XR_PLANE_DETECTION_STATE_FATAL_EXT - An error occurred.
-  The query must: not be tried again.
-****
+The enums have the following meanings:
+
+include::{generated}/api/enums/XrPlaneDetectionStateEXT.comments.adoc[]
 --
 
 
@@ -737,7 +722,7 @@ auto processPlanes = [&](const XrTime time) {
 
             cachedPlaneLocations = locationsBuffer;
 
-            for (int i = 0; i < planeLocations.planeLocationCountOutput; ++i) {
+            for (uint32_t i = 0; i < planeLocations.planeLocationCountOutput; ++i) {
                 const XrPosef& planeInLocalSpace = planeLocations.planeLocations[i].pose;
                 auto planeId =
                     planeLocations.planeLocations[i].planeId;

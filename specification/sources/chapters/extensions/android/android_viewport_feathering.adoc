@@ -1,0 +1,85 @@
+// Copyright (c) 2017-2026, The Khronos Group Inc.
+//
+// SPDX-License-Identifier: CC-BY-4.0
+
+include::{generated}/meta/XR_ANDROID_viewport_feathering.adoc[]
+
+*Last Modified Date*::
+    2026-05-06
+
+*IP Status*::
+    No known IP claims.
+
+*Contributors*::
+    Brian Chen, Google +
+    Kyle Chen, Google +
+    Nihav Jain, Google +
+    Spencer Quin, Google +
+
+==== Overview
+
+While devices with large FoV display the full content of an application
+without any issues, devices with small FoV (less than 70 degrees diagonal)
+are only capable of showing part of the content.
+Content designed for a larger FoV will be cut off at the edges of the
+display.
+Users perceive a hard clip around the perimeter as restrictive and
+distracting, and this eventually causes discomfort.
+Feathering is a runtime-applied technique to apply fading at the perimeter
+edge of the field of view.
+This extension exposes feathered area applied by the runtime.
+An application is able to then lay out the UI elements within the safe area
+that is not affected by the feathering.
+
+==== Get Feathered Area
+
+[open,refpage='XrViewportFeatheringConfigViewANDROID',type='structs',desc='Viewport Feathering structure',xrefs='XrViewConfigurationView xrEnumerateViewConfigurationViews']
+--
+The slink:XrViewportFeatheringConfigViewANDROID structure is defined as:
+
+include::{generated}/api/structs/XrViewportFeatheringConfigViewANDROID.adoc[]
+
+.Member Descriptions
+****
+* pname:type is the elink:XrStructureType of this structure.
+* pname:next is code:NULL or a pointer to the next structure in a structure
+  chain.
+* pname:insetLeft is the number of pixels on the left side of the view that
+  are affected by feathering.
+* pname:insetRight is the number of pixels on the right side of the view
+  that are affected by feathering.
+* pname:insetTop is the number of pixels on the top side of the view that
+  are affected by feathering.
+* pname:insetBottom is the number of pixels on the bottom side of the view
+  that are affected by feathering.
+****
+
+When this extension is enabled, an application can: pass in an
+slink:XrViewportFeatheringConfigViewANDROID structure in the
+slink:XrViewConfigurationView::pname:next chain when calling
+flink:xrEnumerateViewConfigurationViews to acquire information about the
+feathered insets for each side of the view.
+
+The insets of four edges indicate how many pixels from each respective
+border of the view are affected by feathering.
+The runtime must: set pname:insetLeft, pname:insetRight, pname:insetTop, and
+pname:insetBottom to values such that each inset does not exceed the maximum
+feathering size:
+
+[eq]#maximum feathering size = min(width, height) / 2#
+
+where width and height are the
+slink:XrViewConfigurationView::pname:maxImageRectWidth and
+slink:XrViewConfigurationView::pname:maxImageRectHeight respectively for the
+elink:XrViewConfigurationType that the application selects when calling
+flink:xrBeginSession.
+
+include::{generated}/validity/structs/XrViewportFeatheringConfigViewANDROID.adoc[]
+--
+
+include::{generated}/interfaces/XR_ANDROID_viewport_feathering.adoc[leveloffset=1]
+
+==== Version History
+
+* Revision 1, 2026-05-06 (Brian Chen)
+** Initial extension description.

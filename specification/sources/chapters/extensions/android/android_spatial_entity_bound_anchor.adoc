@@ -112,7 +112,7 @@ attachable components the parent entity has.
 
 The runtime must: return ename:XR_ERROR_SPATIAL_ENTITY_ID_INVALID_EXT from
 flink:xrCreateSpatialAnchorEXT if
-slink:XrSpatialAnchorParentANDROID::parentId is not a valid ID for
+slink:XrSpatialAnchorParentANDROID::pname:parentId is not a valid ID for
 flink:xrCreateSpatialAnchorEXT::pname:spatialContext.
 
 The runtime must: return
@@ -197,7 +197,7 @@ auto discoverSpatialEntities = [&](XrSpatialContextEXT spatialContext, XrTime ti
     entityBoundAnchorEntities.reserve(queryResult.entityIdCountOutput);
 
     // Create anchors attached to the plane entities
-    for (int32_t i = 0; i < queryResult.entityIdCountOutput; ++i) {
+    for (uint32_t i = 0; i < queryResult.entityIdCountOutput; ++i) {
       if (entityStates[i] != XR_SPATIAL_ENTITY_TRACKING_STATE_TRACKING_EXT) {
         continue;
       }
@@ -318,11 +318,11 @@ auto updateEntityBoundAnchorInfo = [&](XrSpatialContextEXT spatialContext, XrTim
       .parentCount = static_cast<uint32_t>(parentIds.size()),
       .parents = parentIds.data(),
     };
-    queryResult.next = &parentList;
+    locationList.next = &parentList;
 
     CHK_XR(xrQuerySpatialComponentDataEXT(snapshot, &queryCond, &queryResult));
 
-    for (int32_t i = 0; i < queryResult.entityIdCountOutput; ++i) {
+    for (uint32_t i = 0; i < queryResult.entityIdCountOutput; ++i) {
       if (entityStates[i] == XR_SPATIAL_ENTITY_TRACKING_STATE_TRACKING_EXT) {
         // Pose for entity entityIds[i] is locations[i].
         // Parent entity ID for entity entityIds[i] is parentIds[i].
@@ -399,7 +399,7 @@ const auto supportsComponent = [&spatialTrackingCapabilityComponents](XrSpatialC
 };
 
 bool atLeastOneComponentSupported = false;
-for (int32_t i = 0; i < attachableComponentCount; ++i) {
+for (uint32_t i = 0; i < attachableComponentCount; ++i) {
   if(supportsComponent(attachableComponents[i])) {
     atLeastOneComponentSupported = true;
     break;

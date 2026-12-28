@@ -701,11 +701,11 @@ XrAnchorSpaceCreateInfoANDROID spatialAnchorCreateInfo {
 };
 
 XrSpace spatialAnchor {XR_NULL_HANDLE};
-XrResult result = xrCreateAnchorSpaceANDROID(
+CHK_XR(xrCreateAnchorSpaceANDROID(
   session,
   &spatialAnchorCreateInfo,
   &spatialAnchor
-);
+));
 
 // Create an anchor attached to a trackable.
 XrTrackablePlaneANDROID plane;
@@ -718,11 +718,11 @@ XrAnchorSpaceCreateInfoANDROID trackableAnchorCreateInfo {
 };
 
 XrSpace trackableAnchor = XR_NULL_HANDLE;
-result = xrCreateAnchorSpaceANDROID(
+CHK_XR(xrCreateAnchorSpaceANDROID(
   session,
   &trackableAnchorCreateInfo,
   &trackableAnchor
-);
+));
 
 
 while (true) {
@@ -733,7 +733,7 @@ while (true) {
   XrSpaceLocation anchorLocation {
     .type = XR_TYPE_SPACE_LOCATION,
   };
-  result = xrLocateSpace(trackableAnchor, appSpace, updateTime, &anchorLocation);
+  CHK_XR(xrLocateSpace(trackableAnchor, appSpace, updateTime, &anchorLocation));
 
   if (plane.trackingState == XR_TRACKING_STATE_TRACKING_ANDROID) {
     // Update anchor pose.

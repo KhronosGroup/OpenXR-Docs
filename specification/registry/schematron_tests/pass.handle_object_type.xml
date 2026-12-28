@@ -17,7 +17,6 @@ SPDX-License-Identifier: Apache-2.0 OR MIT
     </enums>
 
     <types>
-        <type name="openxr_platform_defines" category="include">#include "openxr_platform_defines.h"</type>
         <type category="define">
 #if !defined(XR_DEFINE_HANDLE)
 #if (XR_PTR_SIZE == 8)
@@ -33,11 +32,6 @@ SPDX-License-Identifier: Apache-2.0 OR MIT
 
         <!-- Extension Handle -->
         <type category="handle" parent="XrInstance"><type>XR_DEFINE_HANDLE</type>(<name>XrDebugUtilsMessengerEXT</name>)</type>
-
-        <type name="openxr_platform_defines" category="include">#include "openxr_platform_defines.h"</type>
-
-        <type requires="openxr_platform_defines" name="void"/>
-        <type requires="openxr_platform_defines" name="char"/>
     </types>
 
     <!-- Core XrObjectType definitions -->
@@ -46,9 +40,6 @@ SPDX-License-Identifier: Apache-2.0 OR MIT
     </enums>
 
     <feature api="openxr" name="XR_VERSION_1_0" number="1.0">
-        <require comment="Header boilerplate">
-            <type name="openxr_platform_defines"/>
-        </require>
         <require comment="Types defined by this test fixture">
             <type name="XR_DEFINE_HANDLE"/>
             <type name="XrInstance"/>

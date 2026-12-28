@@ -993,7 +993,7 @@ auto discoverSpatialEntities = [&](XrSpatialContextEXT spatialContext, XrTime ti
     CHK_XR(xrQuerySpatialComponentDataEXT(completion.snapshot, &queryCond, &queryResult));
 
     // Create entity handles for newly discovered entities
-    for (int32_t i = 0; i < queryResult.entityIdCountOutput; ++i) {
+    for (uint32_t i = 0; i < queryResult.entityIdCountOutput; ++i) {
       if (entityStates[i] == XR_SPATIAL_ENTITY_TRACKING_STATE_TRACKING_EXT) {
         const XrSpatialImage2DDataEXT& currentImage2d = image2d[i];
         const std::string& currentReferenceImageIdentifier = referenceImageIdentifiers[currentImage2d.referenceImageIndex];

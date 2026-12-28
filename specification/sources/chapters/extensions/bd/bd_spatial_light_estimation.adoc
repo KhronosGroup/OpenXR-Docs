@@ -513,10 +513,10 @@ environment texture data, the application must:
 * Ensure the allocated buffers have a size of at least
   pname:cubemapFaceBufferSize bytes per face.
 * Set pname:cubemapFaceBufferSize to the total data size per face,
-  calculated as: [eq]#faceSize = resolutionWidth {times} resolutionHeight {times}
-  bytesPerPixel# where resolutionWidth and resolutionHeight are derived from
-  the active elink:XrEnvironmentTextureResolutionBD, and bytesPerPixel is
-  defined by elink:XrEnvironmentTexturePixelFormatBD.
+  calculated as: [eq]#faceSize = resolutionWidth {times} resolutionHeight
+  {times} bytesPerPixel# where resolutionWidth and resolutionHeight are
+  derived from the active elink:XrEnvironmentTextureResolutionBD, and
+  bytesPerPixel is defined by elink:XrEnvironmentTexturePixelFormatBD.
 
 and the runtime must:
 
@@ -614,23 +614,9 @@ code in apiext:XR_BD_spatial_sensing:
 ----
 
 // The function pointers are previously initialized using xrGetInstanceProcAddr.
-PFN_xrCreateSenseDataProviderBD xrCreateSenseDataProviderBD;                           // previously initialized
-PFN_xrStartSenseDataProviderAsyncBD xrStartSenseDataProviderAsyncBD;                   // previously initialized
-PFN_xrStartSenseDataProviderCompleteBD xrStartSenseDataProviderCompleteBD;             // previously initialized
-PFN_xrStopSenseDataProviderBD xrStopSenseDataProviderBD;                               // previously initialized
-PFN_xrDestroySenseDataProviderBD xrDestroySenseDataProviderBD;                         // previously initialized
-PFN_xrQuerySenseDataAsyncBD xrQuerySenseDataAsyncBD;                                   // previously initialized
-PFN_xrQuerySenseDataCompleteBD xrQuerySenseDataCompleteBD;                             // previously initialized
-PFN_xrGetSenseDataProviderStateBD xrGetSenseDataProviderStateBD;                       // previously initialized
-PFN_xrGetQueriedSenseDataBD xrGetQueriedSenseDataBD;                                   // previously initialized
-PFN_xrEnumerateSpatialEntityComponentTypesBD xrEnumerateSpatialEntityComponentTypesBD; // previously initialized
-PFN_xrGetSpatialEntityComponentDataBD xrGetSpatialEntityComponentDataBD;               // previously initialized
-PFN_xrDestroySenseDataSnapshotBD xrDestroySenseDataSnapshotBD;                         // previously initialized
+PFN_xrGetSpatialEntityComponentDataBD xrGetSpatialEntityComponentDataBD; // previously initialized
 
-XrInstance instance; // previously initialized
-XrSession session;   // previously initialized
-XrSenseDataProviderBD provider;             // previously returned from xrCreateSenseDataProviderBD
-XrSenseDataSnapshotBD querySnapshotHandle;  // previously returned from xrQuerySenseDataCompleteBD
+XrSenseDataSnapshotBD querySnapshotHandle; // previously returned from xrQuerySenseDataCompleteBD
 XrSpatialEntityIdBD entityId; // previously obtained from xrGetQueriedSenseDataBD
 
 // Query light estimate data

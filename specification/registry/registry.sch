@@ -158,6 +158,25 @@
         </sch:rule>
     </sch:pattern>
 
+    <sch:pattern name="Experimental extensions must be provisional">
+        <!-- Verify that any experimental extensions have the provisional="true" attribute. -->
+        <sch:rule context="extensions/extension[@supported = 'openxr' and matches(tokenize(@name, '_')[2], 'X[0-9]*$')]">
+            <sch:let name="is_provisional" value="@provisional = 'true'"/>
+            <sch:assert test="$is_provisional">
+                <sch:value-of select="@name"/> experimental extension must be provisional.
+            </sch:assert>
+        </sch:rule>
+    </sch:pattern>
+
+    <sch:pattern name="Non-experimental extensions must not be provisional">
+        <!-- Verify that non-experimental extensions do not have the provisional="true" attribute. -->
+        <sch:rule context="extensions/extension[@provisional = 'true']">
+            <sch:let name="is_experimental" value="matches(tokenize(@name, '_')[2], 'X[0-9]*$')"/>
+            <sch:assert test="$is_experimental">
+                <sch:value-of select="@name"/> non-experimental extension must not be marked as provisional.
+            </sch:assert>
+        </sch:rule>
+    </sch:pattern>
 
     <sch:pattern name="Extensions extend valid enums">
         <sch:rule context="extensions/extension/require/enum[@extends]">
@@ -364,17 +383,21 @@
                      value="replace($struct_ext/@name, 'XR_([A-Z]+)X[0-9]*_', 'XR_$1_')"/>
 
             <!-- Pre-existing extension pairs where the referenced type has a higher number.
-                 These cannot be fixed because extension numbers are immutable. -->
+                 These cannot be fixed because extension numbers are immutable.
+                 XR_FB_spatial_entity_query:XR_META_spatial_entity_group_sharing lets
+                 XrSpaceUuidFilterInfoFB and XrSpaceGroupUuidFilterInfoMETA be chained in
+                 either order; structextends only adds a comment to the header. -->
             <sch:let name="is_exception" value="
                 $struct_ext/@name and (
                     some $ext_name in $extended_names satisfies
                         concat($struct_ext/@name, ':', //extensions/extension[require/type[@name = $ext_name]]/@name) = (
-                            'XR_BD_future_progress:XR_EXT_future'
+                            'XR_BD_future_progress:XR_EXT_future',
+                            'XR_FB_spatial_entity_query:XR_META_spatial_entity_group_sharing'
                         )
                 )
             "/>
 
-            <sch:assert test="
+            <sch:assert id="type_ref_ordering.structextends" test="
                 not($struct_ext)
                 or $is_exception
                 or (every $ext_name in $extended_names satisfies (
@@ -411,6 +434,25 @@
             <!-- can't extend a struct without a next pointer -->
             <sch:assert test="every $extend_type in $structextends satisfies $extend_type/member/name[text()='next']">
                 <sch:value-of select="current()/@name"/> structextends: cannot extend <sch:value-of select="$structextends_names"/>, as one of these types does not have a next pointer.
+            </sch:assert>
+
+            <sch:let name="extended_base_headers" value="$structextends_names[contains(., 'BaseHeader')]"/>
+            <!-- TODO: these should use parentstruct instead of structextends -->
+            <sch:let name="is_base_header_without_children_exception" value="current()/@name = (
+                'XrSpatialEntityComponentDataLocationBD',
+                'XrSpatialEntityComponentDataSemanticBD',
+                'XrSpatialEntityComponentDataBoundingBox2DBD',
+                'XrSpatialEntityComponentDataPolygonBD',
+                'XrSpatialEntityComponentDataBoundingBox3DBD',
+                'XrSpatialEntityComponentDataTriangleMeshBD',
+                'XrSpatialEntityComponentDataSphereBD',
+                'XrSpatialEntityComponentDataLightEstimationBD',
+                'XrSpatialEntityComponentDataPlaneOrientationBD',
+                'XrSpatialEntityComponentDataDynamicObjectBD'
+            )"/>
+            <!-- a BaseHeader with no children cannot be passed anywhere, so there is nothing to chain to -->
+            <sch:assert id="struct.structextends.base_header_without_children" test="$is_base_header_without_children_exception or (every $base in $extended_base_headers satisfies /registry/types/type[@parentstruct = $base])">
+                <sch:value-of select="current()/@name"/> structextends: extends <sch:value-of select="string-join($extended_base_headers, ', ')"/>, but no struct has that as its parentstruct. If <sch:value-of select="current()/@name"/> is passed in place of the base header, use parentstruct instead of structextends.
             </sch:assert>
         </sch:rule>
     </sch:pattern>
@@ -817,7 +859,7 @@
                                                     'XrTrackableMarkerDatabaseEntryANDROID',
                                                     'XrTrackableQrCodeConfigurationANDROID')"/>
             <!-- TODO these are registry errors left in place for now, fix them-->
-            <sch:let name="is_exception" value="$struct_name = ('XrTriangleMeshCreateInfoFB', 'XrFacialExpressionsHTC', 'XrPassthroughLayerCreateInfoANDROID')"/>
+            <sch:let name="is_exception" value="$struct_name = ('XrTriangleMeshCreateInfoFB', 'XrFacialExpressionsHTC', 'XrPassthroughLayerCreateInfoANDROID', 'XrImageTrackerCreateInfoQCOM')"/>
 
             <sch:let name="sized_members" value="current()/../member[some $len in tokenize(@len, ',') satisfies $len = $member_name]"/>
             <sch:assert test="$sized_members or $not_array_size or $is_exception">
@@ -850,7 +892,7 @@
                 <sch:value-of select="$struct_name"/>::<sch:value-of select="$member_name"/>: This count member is field <sch:value-of select="$len_member_pos"/>, but field <sch:value-of select="$len_member_pos + 1"/> is not an array bounded by it: All arrays bounded by <sch:value-of select="$member_name"/> should follow it immediately: <sch:value-of select="$sized_members/name/text()"/>. Either re-arrange fields to get the order right, or add the missing len attribute(s).
             </sch:assert>
             <!-- if the arrays don't start right after count, skip this check because it will be redundant. -->
-            <sch:assert test="($len_member_pos + count($array_member_pos) = max($array_member_pos)) or not($arrays_start_right_after_count) or not($sized_members) or contains($member_name, 'CapacityInput')">
+            <sch:assert test="($len_member_pos + count($array_member_pos) = max($array_member_pos)) or not($arrays_start_right_after_count) or not($sized_members) or contains($member_name, 'CapacityInput') or $is_exception">
                 <sch:value-of select="$struct_name"/>::<sch:value-of select="$member_name"/>: This count member is field <sch:value-of select="$len_member_pos"/>, and it is referenced by <sch:value-of select="count($array_member_pos)"/> arrays, but the last such array is not <sch:value-of select="$len_member_pos + count($array_member_pos)"/>: All arrays bounded by <sch:value-of select="$member_name"/> should follow it immediately and contiguously: <sch:value-of select="$sized_members/name/text()"/>. Either re-arrange fields to get the order right, or add the missing len attribute(s).
             </sch:assert>
         </sch:rule>
@@ -875,8 +917,10 @@
 
             <sch:let name="basename" value="replace($member_name, 'Size', '')" />
 
+            <sch:let name="is_exception" value="$struct_name = ('XrCubemapLightingDataANDROID')"/>
+
             <!-- For a size element, multiple sized buffers who have the same prefix as the size element are allowed, though camelcase is not strictly checked here. -->
-            <sch:assert test="not($sized_members) or (every $array in $sized_members/name/text() satisfies ends-with(lower-case($array), lower-case($basename)))">
+            <sch:assert test="not($sized_members) or (every $array in $sized_members/name/text() satisfies ends-with(lower-case($array), lower-case($basename))) or $is_exception">
                 <sch:value-of select="$struct_name" />::<sch:value-of select="$member_name" />: This member includes the word "Size", but bounds the size of one or more fields that do not end with the size member's prefix "<sch:value-of select="$basename" />" (<sch:value-of select="$sized_members/name/text()" />). Either rename the length field to use Count instead of Size, or rename the arrays to end with "<sch:value-of select="$basename" />".
             </sch:assert>
 
@@ -1014,6 +1058,80 @@
     </sch:pattern>
 
     <!-- Two call functions -->
+    <!-- Detect two-call idiom commands structurally or via malformed Capacity/OutputCount
+         names so violations are caught even when neither parameter ends with 'CapacityInput'
+         or 'CountOutput'. -->
+    <sch:pattern name="Two call function detection">
+        <sch:rule context="commands/command">
+            <sch:let name="command_name" value="proto/name/text()" />
+
+            <!-- Non-const pointer output array with @len referencing another parameter in
+                 this command, paired with optional="true" or a uint32_t* output parameter -->
+            <sch:let name="two_call_arrays" value="param[
+                @len
+                and not(starts-with(normalize-space(text()[following-sibling::type][1]), 'const'))
+                and ends-with(normalize-space(text()[preceding-sibling::type][1]), '*')
+                and (
+                    let $len_name := tokenize(@len, ',')[1],
+                        $len_param := ../param[name/text() = $len_name]
+                    return boolean($len_param) and (
+                        @optional = 'true'
+                        or $len_param/@optional = 'true'
+                        or boolean(../param[
+                            not(@len)
+                            and type/text() = 'uint32_t'
+                            and not(starts-with(normalize-space(text()[following-sibling::type][1]), 'const'))
+                            and ends-with(normalize-space(text()[preceding-sibling::type][1]), '*')
+                        ])
+                    )
+                )
+            ]" />
+
+            <sch:let name="has_misnamed_two_call_param" value="boolean(param[
+                (contains(name/text(), 'Capacity') and not(ends-with(name/text(), 'CapacityInput')))
+                or matches(name/text(), '(OutputCount|CountInput|InputCount)$')
+            ])" />
+
+            <!-- Pre-existing shipped commands in xr.xml that did not follow the naming convention -->
+            <sch:let name="is_exception" value="$command_name = (
+                'xrGetSerializedSceneFragmentDataMSFT',
+                'xrEnumerateSupportedSemanticLabelSetsANDROID'
+            )" />
+
+            <!-- If at least one parameter already ends with 'CapacityInput' or 'CountOutput',
+                 defer to the suffix-specific rules below so we do not emit duplicate errors. -->
+            <sch:let name="has_canonical_suffix" value="boolean(param[
+                ends-with(name/text(), 'CapacityInput')
+                or ends-with(name/text(), 'CountOutput')
+            ])" />
+
+            <sch:assert id="naming.twocall.command.params" test="
+                $is_exception
+                or $has_canonical_suffix
+                or (not($two_call_arrays) and not($has_misnamed_two_call_param))
+            ">
+                <sch:value-of select="$command_name" /> two call idiom: Two-call capacity and count parameters must be named '&lt;singularName&gt;CapacityInput' and '&lt;singularName&gt;CountOutput' per the style guide (got parameters: <sch:value-of select="string-join(param/name/text(), ', ')" />).
+            </sch:assert>
+        </sch:rule>
+    </sch:pattern>
+
+    <!-- A command that fills a structure using the two call idiom (a non-const pointer to a structure with a
+         CapacityInput member) must be able to return XR_ERROR_SIZE_INSUFFICIENT. -->
+    <sch:pattern name="Two call structure output">
+        <sch:rule context="commands/command/param[
+            type/text() = //types/type[@category = 'struct' and member/name[ends-with(text(), 'CapacityInput')]]/@name
+            and not(starts-with(normalize-space(text()[following-sibling::type][1]), 'const'))
+            and ends-with(normalize-space(text()[preceding-sibling::type][1]), '*')]">
+            <sch:let name="command_name" value="ancestor::command/proto/name/text()" />
+            <!-- XrTrackedImageLocationsQCOM has two call member names, but its capacity is fixed by the image
+                 tracker and there is no count request, so it never needs XR_ERROR_SIZE_INSUFFICIENT. -->
+            <sch:let name="not_two_call" value="$command_name = 'xrLocateTrackedImagesQCOM'" />
+            <sch:assert id="twocall.size_insufficient.struct" test="$not_two_call or 'XR_ERROR_SIZE_INSUFFICIENT' = tokenize(ancestor::command/@errorcodes, ',')">
+                <sch:value-of select="$command_name" /> two call idiom: Parameter <sch:value-of select="name/text()" /> is a <sch:value-of select="type/text()" /> output with a capacity member, so the errorcodes must include XR_ERROR_SIZE_INSUFFICIENT (see the Buffer Size Parameters section).
+            </sch:assert>
+        </sch:rule>
+    </sch:pattern>
+
     <sch:pattern>
         <sch:rule context="commands/command/param[ends-with(name/text(), 'CountOutput')]">
             <sch:let name="command_name" value="current()/ancestor::command/proto/name/text()" />
@@ -1060,6 +1178,9 @@
             <sch:assert test="current()/ancestor::command/param/name[text() = $other_param]">
                 <sch:value-of select="$command_name" /> two call idiom: Has a parameter named <sch:value-of select="$param_name" /> but none named <sch:value-of select="$other_param" /> as expected by the style guide for two call idiom.
             </sch:assert>
+            <sch:assert id="twocall.size_insufficient" test="'XR_ERROR_SIZE_INSUFFICIENT' = tokenize(current()/ancestor::command/@errorcodes, ',')">
+                <sch:value-of select="$command_name" /> two call idiom: Has a parameter named <sch:value-of select="$param_name" />, so its errorcodes must include XR_ERROR_SIZE_INSUFFICIENT (see the Buffer Size Parameters section).
+            </sch:assert>
 
             <sch:let name="basename_len" value="string-length($basename)" />
             <!-- Compute the array name: either buffer (if basename is $buffer), otherwise the plural of $basename -->
@@ -1075,8 +1196,8 @@
                         else
                         concat($basename, 's')
                         " />
-            <sch:assert test="current()/ancestor::command/param/name[text() = $array_name]" role="warning">
-                <sch:value-of select="$command_name" /> two call idiom: Has a parameter named <sch:value-of select="$param_name" /> but no array param named <sch:value-of select="$array_name" /> as expected by the style guide for two call idiom. Your array parameter may be named incorrectly.
+            <sch:assert id="naming.twocall.command.array" test="current()/ancestor::command/param/name[text() = $array_name]">
+                <sch:value-of select="$command_name" /> two call idiom: Has a parameter named <sch:value-of select="$param_name" /> but no array param named <sch:value-of select="$array_name" /> as expected by the style guide for two call idiom.  Ensure the prefix '<sch:value-of select="$basename" />' is singular and your array parameter is pluralized accordingly.
             </sch:assert>
 
             <!-- the "if($array)" keeps us from spamming about arrays we can't find -->
@@ -1657,14 +1778,63 @@
     </sch:pattern>
 
     <sch:pattern name="Enumerant comment requirements">
+        <!-- Enum groups that have not yet migrated comments into xr.xml or are documented in adoc prose due to length/complexity -->
+        <sch:let name="unmigrated_enum_types" value="(
+            'XrBlendFactorFB',
+            'XrBodyJointBD',
+            'XrBodyJointFB',
+            'XrBodyJointHTC',
+            'XrBodyJointConfidenceHTC',
+            'XrBodyJointSetHTC',
+            'XrColorSpaceFB',
+            'XrEnvironmentBlendMode',
+            'XrEyeExpressionHTC',
+            'XrFaceConfidenceFB',
+            'XrFaceConfidence2FB',
+            'XrFaceExpressionBD',
+            'XrFaceExpressionFB',
+            'XrFaceExpression2FB',
+            'XrFaceTrackingVisemeMETA',
+            'XrFacialBlendShapeML',
+            'XrFormFactor',
+            'XrFullBodyJointMETA',
+            'XrHandForearmJointULTRALEAP',
+            'XrHandJointEXT',
+            'XrHandJointsMotionRangeEXT',
+            'XrHandPoseTypeMSFT',
+            'XrHandTrackingFrequencyHintMETA',
+            'XrLipExpressionBD',
+            'XrLipExpressionHTC',
+            'XrMeshComputeLodMSFT',
+            'XrPassthroughColorLutChannelsMETA',
+            'XrReferenceSpaceType',
+            'XrReprojectionModeMSFT',
+            'XrSceneComponentTypeMSFT',
+            'XrSceneComputeConsistencyMSFT',
+            'XrSceneComputeFeatureMSFT',
+            'XrSceneComputeStateMSFT',
+            'XrSceneMarkerQRCodeSymbolTypeMSFT',
+            'XrSceneMarkerTypeMSFT',
+            'XrSceneObjectTypeMSFT',
+            'XrScenePlaneAlignmentTypeMSFT',
+            'XrSessionState',
+            'XrSpatialGraphNodeTypeMSFT',
+            'XrTrackableMarkerDictionaryANDROID',
+            'XrViewConfigurationType'
+        )"/>
+
         <sch:rule context="enums[@type='enum' or @type='bitmask']">
             <sch:let name="group" value="@name"/>
+            <sch:let name="is_exception" value="$group = ('XrStructureType', 'XrObjectType', 'XrLoaderInterfaceStructs', $unmigrated_enum_types)"/>
             <sch:let name="members" value="enum | //require/enum[@extends = $group]"/>
             <sch:let name="exempt" value="$members[@alias or (ends-with(@name, '_UNKNOWN') and (@value = '0' or not(@value or @offset or @bitpos)))]"/>
             <sch:let name="documented" value="$members[@comment and normalize-space(@comment) != ''][not(@alias)]"/>
             <sch:let name="undocumented" value="$members[not(@comment) or normalize-space(@comment) = ''] except $exempt"/>
-            <sch:assert id="enum.comment" test="not($documented) or not($undocumented)">
-                <sch:value-of select="$group"/> is partly documented, so genxr.py will omit its uncommented value(s) from the generated enum table. Add a comment attribute to: <sch:value-of select="string-join($undocumented/@name, ', ')"/>
+
+            <sch:assert id="enum.comment" test="if ($is_exception) then (not($documented) or not($undocumented)) else not($undocumented)">
+                <sch:value-of select="if ($is_exception)
+                    then concat($group, ' is partly documented, so genxr.py will omit its uncommented value(s) from the generated enum table. Add a comment attribute to: ', string-join($undocumented/@name, ', '))
+                    else concat($group, ' has undocumented value(s): ', string-join($undocumented/@name, ', '))"/>
             </sch:assert>
         </sch:rule>
     </sch:pattern>
@@ -1697,5 +1867,14 @@
         </sch:rule>
     </sch:pattern>
 
-</sch:schema>
+    <sch:pattern name="Enumerant references inside types">
+        <sch:rule context="types/type//enum[not(@name)]">
+            <sch:let name="ref" value="normalize-space(.)"/>
+            <sch:let name="type_name" value="ancestor::type[1]/@name"/>
+            <sch:assert id="type.enum_ref" test="//enum[@name = $ref]">
+                <sch:value-of select="$type_name"/> wraps <sch:value-of select="$ref"/> in &lt;enum&gt;, but no enumerant of that name is declared, so genxr.py reports "markEnumRequired: <sch:value-of select="$ref"/> IS NOT DEFINED". Either declare it under &lt;enums&gt;, or, if it is a &lt;type category="define"&gt; constant, drop the &lt;enum&gt; wrapper and write the array length as plain text.
+            </sch:assert>
+        </sch:rule>
+    </sch:pattern>
 
+</sch:schema>

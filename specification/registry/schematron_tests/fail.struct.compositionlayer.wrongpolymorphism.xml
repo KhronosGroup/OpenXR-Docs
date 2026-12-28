@@ -40,6 +40,12 @@ SPDX-License-Identifier: Apache-2.0 OR MIT
             <member optional="true"><type>XrCompositionLayerFlags</type> <name>layerFlags</name></member>
         </type>
 
+        <type category="struct" name="XrCompositionLayerQuad" parentstruct="XrCompositionLayerBaseHeader">
+            <member values="XR_TYPE_COMPOSITION_LAYER_QUAD"><type>XrStructureType</type> <name>type</name></member>
+            <member>const <type>void</type>*                             <name>next</name></member>
+            <member optional="true"><type>XrCompositionLayerFlags</type> <name>layerFlags</name></member>
+        </type>
+
         <!-- Uses structextends instead of parentstruct for extending XrCompositionLayerBaseHeader -->
         <type category="struct" name="XrCompositionLayerDepthFB" structextends="XrCompositionLayerBaseHeader">
             <member values="XR_TYPE_COMPOSITION_LAYER_DEPTH_FB"><type>XrStructureType</type> <name>type</name></member>
@@ -76,6 +82,7 @@ SPDX-License-Identifier: Apache-2.0 OR MIT
             <type name="XrResult"/>
             <type name="XrCompositionLayerFlags"/>
             <type name="XrCompositionLayerBaseHeader"/>
+            <type name="XrCompositionLayerQuad"/>
             <type name="XrCompositionLayerDepthFB"/>
         </require>
     </feature>

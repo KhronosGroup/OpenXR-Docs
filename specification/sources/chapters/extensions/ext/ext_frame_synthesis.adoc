@@ -100,8 +100,8 @@ The components [eq]#motionVectorSubImage~a~#, [eq]#motionVectorScale~w~# and
 [eq]#motionVectorOffset~w~# are ignored.
 
 The motion vector represents the movement of a pixel since the
-slink:XrFrameEndInfo::displayTime of the previous frame until the
-slink:XrFrameEndInfo::displayTime of the current frame.
+slink:XrFrameEndInfo::pname:displayTime of the previous frame until the
+slink:XrFrameEndInfo::pname:displayTime of the current frame.
 The runtime may: use this information to extrapolate the rendered frame into
 a future frame.
 

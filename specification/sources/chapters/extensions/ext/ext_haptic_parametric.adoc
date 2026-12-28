@@ -136,7 +136,7 @@ include::{generated}/validity/structs/XrSystemHapticParametricPropertiesEXT.adoc
 
 ==== Trigger haptics
 
-To trigger a parametric haptic event, create a
+To trigger a parametric haptic event, create an
 slink:XrHapticParametricVibrationEXT structure and call
 flink:xrApplyHapticFeedback with it.
 
@@ -498,17 +498,7 @@ include::{generated}/api/enums/XrHapticParametricStreamFrameTypeEXT.adoc[]
 This enum describes if and how the haptic data in
 slink:XrHapticParametricVibrationEXT is part of a stream.
 
-.Enumerant Descriptions
-****
-* ename:XR_HAPTIC_PARAMETRIC_STREAM_FRAME_TYPE_NONE_EXT The haptic data is
-  not part of a stream.
-* ename:XR_HAPTIC_PARAMETRIC_STREAM_FRAME_TYPE_FIRST_FRAME_EXT The haptic
-  data is the first haptic frame of the stream.
-* ename:XR_HAPTIC_PARAMETRIC_STREAM_FRAME_TYPE_INTERMEDIATE_FRAME_EXT The
-  haptic data is a haptic frame in the middle of the stream.
-* ename:XR_HAPTIC_PARAMETRIC_STREAM_FRAME_TYPE_LAST_FRAME_EXT The haptic
-  data is the last haptic frame of the stream.
-****
+include::{generated}/api/enums/XrHapticParametricStreamFrameTypeEXT.comments.adoc[]
 --
 
 [open,refpage='XR_HAPTIC_PARAMETRIC_VIBRATION_EXTEND_DURATION_EXT',type='defines',desc='Duration for which the vibration continues after the last submitted haptic frame',xrefs='']

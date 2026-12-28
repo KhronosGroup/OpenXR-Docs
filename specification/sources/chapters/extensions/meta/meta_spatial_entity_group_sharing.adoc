@@ -103,7 +103,7 @@ slink:XrShareSpacesRecipientGroupsMETA implements the
 slink:XrShareSpacesRecipientBaseHeaderMETA base type.
 Where flink:xrShareSpacesMETA specifies that a valid structure based on
 slink:XrShareSpacesRecipientBaseHeaderMETA is to be passed, a valid
-slink:XrShareSpacesRecipientGroupsMETA structure may: be passed.
+slink:XrShareSpacesRecipientGroupsMETA structure can: be passed.
 
 include::{generated}/validity/structs/XrShareSpacesRecipientGroupsMETA.adoc[]
 --
@@ -128,9 +128,25 @@ include::{generated}/api/structs/XrSpaceGroupUuidFilterInfoMETA.adoc[]
 This structure is a space query filter for use with query functions
 introduced in the apiext:XR_FB_spatial_entity_query extension.
 
-To query spaces shared with a group, the application can: include the
-slink:XrSpaceGroupUuidFilterInfoMETA filter in the query filters when
-calling flink:xrQuerySpacesFB.
+slink:XrSpaceGroupUuidFilterInfoMETA implements the
+slink:XrSpaceFilterInfoBaseHeaderFB base type.
+Where a valid structure based on slink:XrSpaceFilterInfoBaseHeaderFB is to
+be passed, such as slink:XrSpaceQueryInfoFB::pname:filter or
+slink:XrSpaceQueryInfoFB::pname:excludeFilter, a valid
+slink:XrSpaceGroupUuidFilterInfoMETA structure can: be passed.
+
+To query spaces shared with a group, the application can: pass an
+slink:XrSpaceGroupUuidFilterInfoMETA structure as
+slink:XrSpaceQueryInfoFB::pname:filter when calling flink:xrQuerySpacesFB.
+
+To query only specific spaces shared with a group, the application can: pass
+an slink:XrSpaceUuidFilterInfoFB structure and an
+slink:XrSpaceGroupUuidFilterInfoMETA structure as
+slink:XrSpaceQueryInfoFB::pname:filter, with either structure in the
+pname:next chain of the other.
+The runtime must: then include in the results only spaces that are shared
+with the group identified by pname:groupUuid and whose UUID is listed in
+slink:XrSpaceUuidFilterInfoFB::pname:uuids.
 
 If slink:XrSpaceGroupUuidFilterInfoMETA is passed into flink:xrQuerySpacesFB
 and the group UUID is not found by the runtime, the runtime must: return an

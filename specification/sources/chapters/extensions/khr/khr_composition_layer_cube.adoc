@@ -60,7 +60,7 @@ include::{generated}/api/structs/XrCompositionLayerCubeKHR.adoc[]
 * pname:space is the slink:XrSpace in which the pname:orientation of the
   cube layer is evaluated over time.
 * pname:eyeVisibility is the eye represented by this layer.
-* pname:swapchain is the swapchain, which must: have been created with a
+* pname:swapchain is the swapchain, which must: have been created with an
   slink:XrSwapchainCreateInfo::pname:faceCount of 6.
 * pname:imageArrayIndex is the image array index, with 0 meaning the first
   or only array element.
@@ -96,7 +96,7 @@ include::{generated}/validity/structs/XrCompositionLayerCubeKHR.adoc[]
 * Revision 6, 2017-12-07 (Paul Pedriana)
 ** Updated to use transform components instead of transform matrices.
 * Revision 7, 2017-12-07 (Paul Pedriana)
-** Updated to convert slink:XrPosef to slink:XrQuaternionf (there's no
+** Updated to convert slink:XrPosef to slink:XrQuaternionf (there is no
    position component).
 * Revision 8, 2019-01-24 (Martin Renschler)
 ** Updated struct to use slink:XrSwapchainSubImage, reformat and spec

@@ -70,8 +70,8 @@ of OpenXR when events of interest occur.
 When an event of interest does occur, the debug messenger will submit a
 debug message to the debug callback that was provided during its creation.
 Additionally, the debug messenger is responsible with filtering out debug
-messages that the callback isn't interested in and will only provide desired
-debug messages.
+messages that the callback is not interested in and will only provide
+desired debug messages.
 
 [[ext_debug_utils-debug-message-categorization]]
 ==== Debug Message Categorization
@@ -760,7 +760,7 @@ referring to objects in error messages.
 
     // A subsequent error might print:
     //   Space "My Object-Specific Space" (0xc0dec0dedeadbeef) is used
-    //   with an XrSession that is not it's parent.
+    //   with an XrSession that is not its parent.
 ----------------------------------------
 
 **Example 3**
@@ -861,12 +861,12 @@ lifetime of a session.
         }
 
         // End the session/begun region started above
-        // (in this case it's the "Session Frame 123" label)
+        // (in this case it is the "Session Frame 123" label)
         pfnSessionEndDebugUtilsLabelRegionEXT(session);
     }
 
     // End the session/begun region started above
-    // (in this case it's the "Session Active" label)
+    // (in this case it is the "Session Active" label)
     pfnSessionEndDebugUtilsLabelRegionEXT(session);
 ----------------------------------------
 

@@ -429,7 +429,7 @@ Except in legacy cases, **do not** use both on a single type.
   given type, then use an array of pointers to `BaseHeader`.
   (Composition layers, for example)
 * But, if you only need at most one of each type, use the `next` chain.
-* If it doesn't make sense without something chained into the `next` chain,
+* If it does not make sense without something chained into the `next` chain,
   that is a weak indication toward `BaseHeader`.
   It is weak because a lot of times we just put an empty struct in there and
   say, this is for extension.

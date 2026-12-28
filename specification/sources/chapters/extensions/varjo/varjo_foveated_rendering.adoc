@@ -181,7 +181,7 @@ ename:XR_REFERENCE_SPACE_TYPE_COMBINED_EYE_VARJO which should: be used to
 determine whether rendering gaze is available.
 After calling flink:xrLocateSpace, application should: inspect
 ename:XR_SPACE_LOCATION_ORIENTATION_TRACKED_BIT bit.
-If it's set, rendering gaze is available otherwise not.
+If it is set, rendering gaze is available, otherwise not.
 
 [source,cpp]
 ----

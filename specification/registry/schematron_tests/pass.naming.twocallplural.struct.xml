@@ -46,7 +46,7 @@ SPDX-License-Identifier: Apache-2.0 OR MIT
 
     <!-- so it is known to be used directly, avoiding false failure reasons. -->
     <commands>
-        <command successcodes="XR_SUCCESS" errorcodes="XR_ERROR_VALIDATION_FAILURE">
+        <command successcodes="XR_SUCCESS" errorcodes="XR_ERROR_SIZE_INSUFFICIENT,XR_ERROR_VALIDATION_FAILURE">
             <proto><type>void</type> <name>xrTest1</name></proto>
             <param><type>XrInstance</type> <name>instance</name></param>
             <param><type>XrStructNum</type>* <name>structNum</name></param>

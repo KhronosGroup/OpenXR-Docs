@@ -162,8 +162,8 @@ include::{generated}/api/structs/XrRaycastHitResultsANDROID.adoc[]
   No such structures are defined in core OpenXR or this extension.
 * pname:resultsCapacityInput is the capacity of the pname:results array, or
   0 to indicate a request to retrieve the required capacity.
-* pname:resultsCountOutput is a pointer to the count of pname:results
-  written, or a pointer to the required capacity in the case that
+* pname:resultsCountOutput is filled in by the runtime with the count of hit
+  results written, or the required capacity in the case that
   pname:resultsCapacityInput is insufficient.
 * pname:results is a pointer to an array of slink:XrRaycastHitResultANDROID
   structures.
@@ -263,7 +263,6 @@ XrRaycastInfoANDROID rayInfo = {
   .time = updateTime,
 };
 
-uint32_t totalHitResults = 0;
 XrRaycastHitResultANDROID hitResult[NUM_DESIRED_RESULTS]{};
 XrRaycastHitResultsANDROID hitResults = {
   .type = XR_TYPE_RAYCAST_HIT_RESULTS_ANDROID,

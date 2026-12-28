@@ -36,8 +36,10 @@ mostly the same as just running `checkSchematron.sh` plus (GNU) Make.
 
 All XML files matching `pass.*.xml` are expected to pass the Schematron rules
 without errors. The file `pass.base.xml` is a useful subset of the OpenXR
-registry containing a reasonable sampling of element types and usages, and can
-be a good starting place for creating additional test files.
+registry containing a reasonable sampling of element types and usages.
+
+Keep each test file small but valid: include only what its rule needs, and
+define everything the file uses.
 
 All XML files matching `fail.*.xml` are expected to fail the Schematron rules.
 They should be constructed to fail only one assertion (or one assertion plus

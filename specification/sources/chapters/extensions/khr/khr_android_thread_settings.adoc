@@ -43,20 +43,7 @@ The possible thread types are specified by the elink:XrAndroidThreadTypeKHR
 enumeration:
 
 include::{generated}/api/enums/XrAndroidThreadTypeKHR.adoc[]
-
-.Enumerants
-****
-* ename:XR_ANDROID_THREAD_TYPE_APPLICATION_MAIN_KHR +
-  hints the XR runtime that the thread is doing time critical CPU tasks
-* ename:XR_ANDROID_THREAD_TYPE_APPLICATION_WORKER_KHR +
-  hints the XR runtime that the thread is doing background CPU tasks
-* ename:XR_ANDROID_THREAD_TYPE_RENDERER_MAIN_KHR +
-  hints the XR runtime that the thread is doing time critical graphics
-  device tasks
-* ename:XR_ANDROID_THREAD_TYPE_RENDERER_WORKER_KHR +
-  hints the XR runtime that the thread is doing background graphics device
-  tasks
-****
+include::{generated}/api/enums/XrAndroidThreadTypeKHR.comments.adoc[]
 --
 
 *New Structures*

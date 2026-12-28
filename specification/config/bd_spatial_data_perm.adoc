@@ -5,8 +5,8 @@
 // Must specify the :bd-spatial-permission-capability: attribute before including
 
 
-A runtime on an AOSP-based platform must: verify that applications have
-the `com.picovr.permission.SPATIAL_DATA` permission both listed in their
+A runtime on an AOSP-based platform must: verify that applications have the
+`com.picovr.permission.SPATIAL_DATA` permission both listed in their
 manifest and granted to use {bd-spatial-permission-capability}.
 Without it, runtime must: set
 slink:XrFutureCompletionEXT::pname:futureResult to

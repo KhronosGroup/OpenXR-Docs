@@ -110,7 +110,7 @@ include::{generated}/api/structs/XrTrackableQrCodeConfigurationANDROID.adoc[]
   If zero, the runtime estimates the QR code size online.
 ****
 
-The application must: set a valid configuration by adding a
+The application must: set a valid configuration by adding an
 slink:XrTrackableQrCodeConfigurationANDROID to the next chain of
 slink:XrTrackableTrackerCreateInfoANDROID.
 Otherwise, the runtime must: return ename:XR_ERROR_VALIDATION_FAILURE.
@@ -279,7 +279,7 @@ std::vector<XrTrackableQrCodeANDROID> qrCodes(qrCodeProperty.maxQrCodeCount, {
 uint32_t qrCodeSize = 0;
 CHK_XR(xrGetAllTrackablesANDROID(qrCodeTracker, qrCodeProperty.maxQrCodeCount, &qrCodeSize,
                                  trackables.data()));
-for (int i = 0; i < qrCodeSize; i++) {
+for (uint32_t i = 0; i < qrCodeSize; i++) {
     XrTrackableGetInfoANDROID getInfo {
       .type = XR_TYPE_TRACKABLE_GET_INFO_ANDROID,
       .next = nullptr,

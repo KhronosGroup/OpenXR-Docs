@@ -1,0 +1,311 @@
+// Copyright (c) 2023-2026, Google LLC
+//
+// SPDX-License-Identifier: CC-BY-4.0
+
+include::{generated}/meta/XR_ANDROID_global_passthrough_dimming.adoc[]
+
+*Last Modified Date*::
+    2026-03-10
+
+*IP Status*::
+    No known IP claims.
+
+*Contributors*::
+    Brian Chen, Google +
+    Kyle Chen, Google +
+    Nihav Jain, Google +
+    Spencer Quin, Google +
+
+==== Overview
+
+Optical see-through devices primarily use
+ename:XR_ENVIRONMENT_BLEND_MODE_ADDITIVE, but some include dimming
+functionality to reduce the visibility of the environment.
+In such devices, it is important to not only allow applications to adjust
+allow applications to adjust the opacity of the passthrough in order to
+provide the best blending with the app context to the user, but also let
+system undim the passthrough for safety reasons.
+
+This extension provides two functions for apps to set and get the current
+dimming level, as well as an event to broadcast when the dimming level
+changes.
+
+==== Inspect system capability
+
+[open,refpage='XrSystemGlobalDimmingPropertiesANDROID',type='structs',desc='System property for global dimming',xrefs='XrSystemProperties xrGetSystemProperties']
+--
+The slink:XrSystemGlobalDimmingPropertiesANDROID structure is defined as:
+
+include::{generated}/api/structs/XrSystemGlobalDimmingPropertiesANDROID.adoc[]
+
+.Member Descriptions
+****
+* pname:type is the elink:XrStructureType of this structure.
+* pname:next is code:NULL or a pointer to the next structure in a structure
+  chain.
+  For more details about the structure chain, see the structure being
+  extended (slink:XrSystemProperties).
+* pname:supportsGlobalDimming is an basetype:XrBool32, indicating if the
+  current system supports global dimming.
+****
+
+An application can: inspect whether the system supports global dimming by
+chaining an slink:XrSystemGlobalDimmingPropertiesANDROID structure to the
+slink:XrSystemProperties when calling flink:xrGetSystemProperties.
+
+If the runtime returns ename:XR_FALSE for pname:supportsGlobalDimming, the
+runtime must: return ename:XR_ERROR_FEATURE_UNSUPPORTED when
+flink:xrGetGlobalDimmingLevelANDROID is called.
+
+include::{generated}/validity/structs/XrSystemGlobalDimmingPropertiesANDROID.adoc[]
+--
+
+==== Enumerate supported global dimming levels
+
+[open,refpage='xrEnumerateSupportedGlobalDimmingLevelsANDROID',type='protos',desc='Enumerate supported global dimming levels',xrefs='']
+--
+The flink:xrEnumerateSupportedGlobalDimmingLevelsANDROID function is defined
+as:
+
+include::{generated}/api/protos/xrEnumerateSupportedGlobalDimmingLevelsANDROID.adoc[]
+
+.Member Descriptions
+****
+* pname:instance is the instance from which pname:systemId was retrieved.
+* pname:systemId is the basetype:XrSystemId whose supported levels will be
+  enumerated.
+* pname:supportedGlobalDimmingLevelCapacityInput is the capacity of the
+  pname:supportedGlobalDimmingLevels array, or 0 to indicate a request to
+  retrieve the required capacity.
+* pname:supportedGlobalDimmingLevelCountOutput is a pointer to the count of
+  pname:supportedGlobalDimmingLevels written, or a pointer to the required
+  capacity in the case that pname:supportedGlobalDimmingLevelCapacityInput
+  is insufficient.
+* pname:supportedGlobalDimmingLevels is a pointer to an array of supported
+  levels, but can: be NULL if pname:supportedGlobalDimmingLevelCapacityInput
+  is 0.
+****
+
+flink:xrEnumerateSupportedGlobalDimmingLevelsANDROID enumerates the global
+dimming levels supported by the basetype:XrSystemId.
+The returned list of levels must: be sorted in ascending order.
+
+The interpretation of pname:supportedGlobalDimmingLevelCountOutput depends
+on whether pname:systemId supports global dimming.
+If runtime returns ename:XR_FALSE for
+slink:XrSystemGlobalDimmingPropertiesANDROID::pname:supportsGlobalDimming,
+it must: set pname:supportedGlobalDimmingLevelCountOutput to 0.
+If runtime returns ename:XR_TRUE for
+slink:XrSystemGlobalDimmingPropertiesANDROID::pname:supportsGlobalDimming,
+setting pname:supportedGlobalDimmingLevelCountOutput to 0 indicates all
+global dimming levels between 0.0 and 1.0 are supported.
+
+Runtimes must: always return identical buffer contents from this enumeration
+for the given pname:systemId and for the lifetime of the pname:instance.
+
+include::{generated}/validity/protos/xrEnumerateSupportedGlobalDimmingLevelsANDROID.adoc[]
+--
+
+==== Configure Global Dimming Level
+
+[open,refpage='XrGlobalDimmingFrameEndInfoANDROID',type='structs',desc='Request for preferred global dimming level.',xrefs='XrFrameEndInfo']
+--
+
+The slink:XrGlobalDimmingFrameEndInfoANDROID structure is defined as:
+
+include::{generated}/api/structs/XrGlobalDimmingFrameEndInfoANDROID.adoc[]
+
+.Parameter Descriptions
+****
+* pname:type is the elink:XrStructureType of this structure.
+* pname:next is code:NULL or a pointer to the next structure in a structure
+  chain.
+  No such structures are defined in core OpenXR or this extension.
+* pname:globalDimmingLevel is a value between 0.0 (transparent) and 1.0
+  (opaque).
+  The runtime may: map this value to the closest supported global dimming
+  level.
+  The application can: set this value to -1.0 to indicate that the current
+  dimming level is preferred.
+****
+
+The pname:globalDimmingLevel value specifies the percentage of light being
+blocked, where a value of 0.0 corresponds to 0% light blocking and 1.0
+corresponds to 100% light blocking.
+The percentage of blocked light can: be represented in general as:
+
+[eq]#100% - Transmittance%#
+
+The percentage of light transmittance, according to
+{uri-iso-8980-3-2022}[ISO 8980-3:2022], is defined as the ratio of
+transmitted radiant flux to incident radiant flux at wavelengths of visible
+light (380nm to 780nm).
+
+The slink:XrGlobalDimmingFrameEndInfoANDROID is a structure that an
+application can: chain in slink:XrFrameEndInfo to request a preferred global
+dimming level.
+
+The runtime must: only apply the requested dimming level when the session is
+in the ename:XR_SESSION_STATE_VISIBLE or ename:XR_SESSION_STATE_FOCUSED
+state.
+The runtime must: honor the requested dimming level if the requested dimming
+level is different from the current dimming level, subject to runtime safety
+policy.
+The runtime maintains final control of the global dimming level and may:
+disregard the preferred global dimming level for safety reasons.
+
+ifdef::XR_EXT_spatial_container[]
+
+slink:XrGlobalDimmingFrameEndInfoANDROID applies an effect globally to the
+entire display and is therefore not suitable for cases where the application
+does not have exclusive control over the display, like is possible when
+using apiext:XR_EXT_spatial_container.
+Therefore, if the application is using spatial containers in the current
+session rather than the core OpenXR 1.x path for presenting content, the
+runtime must: return ename:XR_ERROR_FEATURE_UNSUPPORTED from
+flink:xrEndFrame if slink:XrGlobalDimmingFrameEndInfoANDROID is chained to
+slink:XrFrameEndInfo but none of the spatial containers referenced by
+slink:XrSpatialContainerLayerFrameEndInfoEXT::pname:containerLayers has the
+bounds mode ename:XR_SPATIAL_CONTAINER_BOUNDS_MODE_IMMERSIVE_EXT.
+
+endif::XR_EXT_spatial_container[]
+
+include::{generated}/validity/structs/XrGlobalDimmingFrameEndInfoANDROID.adoc[]
+--
+
+[open,refpage='xrGetGlobalDimmingLevelANDROID',type='protos',desc='Get the current global dimming level.']
+--
+
+The flink:xrGetGlobalDimmingLevelANDROID function is defined as:
+
+include::{generated}/api/protos/xrGetGlobalDimmingLevelANDROID.adoc[]
+
+.Parameter Descriptions
+****
+* pname:session is a valid slink:XrSession handle.
+* pname:dimmingLevel is a pointer to a value to populate with the current
+  dimming level.
+****
+
+The returned pname:dimmingLevel must: be between 0.0 and 1.0 while 0.0 means
+fully transparent and 1.0 means fully dimmed.
+
+Before the application submits its first frame, the dimming level defaults
+to the current system dimming level.
+If the dimming level has not been set by the application, the runtime must:
+set the dimming level to 0.0 when the application sets
+slink:XrFrameEndInfo::pname:environmentBlendMode to
+ename:XR_ENVIRONMENT_BLEND_MODE_ALPHA_BLEND or
+ename:XR_ENVIRONMENT_BLEND_MODE_ADDITIVE, and 1.0 when the application sets
+slink:XrFrameEndInfo::pname:environmentBlendMode to
+ename:XR_ENVIRONMENT_BLEND_MODE_OPAQUE.
+
+include::{generated}/validity/protos/xrGetGlobalDimmingLevelANDROID.adoc[]
+--
+
+==== Dimming Level Changed Event
+
+[open,refpage='XrEventDataGlobalDimmingLevelChangedANDROID',type='structs',desc='Notification of dimming level has changed.',xrefs='xrGetSystemProperties XrSystemProperties']
+--
+
+The slink:XrEventDataGlobalDimmingLevelChangedANDROID structure is defined
+as:
+
+include::{generated}/api/structs/XrEventDataGlobalDimmingLevelChangedANDROID.adoc[]
+
+.Member Descriptions
+****
+* pname:type is the elink:XrStructureType of this structure.
+* pname:next is code:NULL or a pointer to the next structure in a structure
+  chain.
+  No such structures are defined in core OpenXR or this extension.
+* pname:session is a valid slink:XrSession handle.
+****
+
+This event must: be queued when the dimming level is changed by either apps
+or physical buttons on devices.
+The application can: retrieve this event by using flink:xrPollEvent.
+
+This event will not be sent when focused app switches to another.
+
+The application can: respond to the event by calling
+flink:xrGetGlobalDimmingLevelANDROID to get the new dimming level and update
+slink:XrGlobalDimmingFrameEndInfoANDROID::pname:globalDimmingLevel
+accordingly.
+Synchronizing
+slink:XrGlobalDimmingFrameEndInfoANDROID::pname:globalDimmingLevel with the
+new level ensures that if the application later requests its previous
+dimming level again, the runtime recognizes it as a new request.
+
+include::{generated}/validity/structs/XrEventDataGlobalDimmingLevelChangedANDROID.adoc[]
+--
+
+==== Example code
+
+===== Check system capability & Enumerate supported global dimming levels
+
+The following example code demonstrates how to check if the global dimming
+is supported.
+
+[source,cpp]
+----
+XrSystemGlobalDimmingPropertiesANDROID dimmingControlSystemProperties {
+  .type = XR_TYPE_SYSTEM_GLOBAL_DIMMING_PROPERTIES_ANDROID,
+};
+
+// Chain dimmingControlSystemProperties
+XrSystemProperties systemProperties {
+  .type = XR_TYPE_SYSTEM_PROPERTIES,
+  .next = &dimmingControlSystemProperties,
+};
+
+// ...
+// Run xrGetSystemProperties()
+// ...
+
+if (!dimmingControlSystemProperties.supportsGlobalDimming) {
+  // The system does not support global dimming
+  return;
+}
+
+// Enumerate supported levels
+uint32_t count = 0;
+CHK_XR(xrEnumerateSupportedGlobalDimmingLevelsANDROID(instance, systemId, count, &count, nullptr));
+
+std::vector<float> supportedLevels(count);
+CHK_XR(xrEnumerateSupportedGlobalDimmingLevelsANDROID(instance, systemId, count, &count, supportedLevels.data()));
+----
+
+===== Poll Dimming Level Changed Event
+
+The following example code demonstrates how to poll the dimming level
+changed event.
+
+[source,cpp]
+----
+XrEventDataBuffer event {
+  .type = XR_TYPE_EVENT_DATA_BUFFER,
+};
+
+// ...
+// Run xrPollEvent()
+// ...
+
+switch (event.type) {
+  // This event will not be sent when focused app switches
+  case XR_TYPE_EVENT_DATA_GLOBAL_DIMMING_LEVEL_CHANGED_ANDROID:
+  {
+    const XrEventDataGlobalDimmingLevelChangedANDROID &dimmingLevelChangedEvent =
+            *reinterpret_cast<XrEventDataGlobalDimmingLevelChangedANDROID *>(&event);
+
+    // Query new dimming level using xrGetGlobalDimmingLevelANDROID()
+  }
+}
+----
+
+include::{generated}/interfaces/XR_ANDROID_global_passthrough_dimming.adoc[leveloffset=1]
+
+==== Version History
+
+* Revision 1, 2025-10-07 (Brian Chen)
+** Initial extension description.

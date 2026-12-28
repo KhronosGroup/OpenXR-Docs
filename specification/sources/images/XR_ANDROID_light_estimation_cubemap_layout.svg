@@ -1,0 +1,203 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 860" width="100%" role="img" aria-label="OpenGL Cubemap Layout Diagram with white background and black foreground">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#000000" />
+    </marker>
+  </defs>
+
+  <!-- Solid White Background -->
+  <rect x="0" y="0" width="880" height="860" fill="#ffffff" />
+
+  <!-- ================= ROW 1: FRONT, RIGHT, TOP ================= -->
+
+  <!-- 1. FRONT FACE (-z) -->
+  <g transform="translate(35, 30)">
+    <!-- Outer U and V arrows -->
+    <polyline points="234,115 234,8 125,8" fill="none" stroke="#000000" stroke-width="1.5" marker-start="url(#arrow)" marker-end="url(#arrow)" />
+    <text x="112" y="13" font-family="sans-serif" font-size="13" text-anchor="end" fill="#000000">U</text>
+    <text x="234" y="132" font-family="sans-serif" font-size="13" text-anchor="middle" fill="#000000">V</text>
+
+    <!-- 220x220 Square Face Box -->
+    <rect x="0" y="20" width="220" height="220" fill="#ffffff" stroke="#000000" stroke-width="1.5" />
+
+    <!-- Start / End Boxes -->
+    <rect x="184" y="20" width="36" height="20" fill="#ffffff" stroke="#000000" stroke-width="1.2" />
+    <text x="202" y="34" font-family="sans-serif" font-size="12" text-anchor="middle" fill="#000000">Start</text>
+    <rect x="0" y="220" width="32" height="20" fill="#ffffff" stroke="#000000" stroke-width="1.2" />
+    <text x="16" y="234" font-family="sans-serif" font-size="12" text-anchor="middle" fill="#000000">End</text>
+
+    <!-- Title -->
+    <text x="110" y="95" font-family="sans-serif" font-size="20" text-anchor="middle" fill="#000000">Front</text>
+    <text x="110" y="118" font-family="sans-serif" font-size="20" text-anchor="middle" fill="#000000">Face</text>
+
+    <!-- Inner Crosshair -->
+    <line x1="72" y1="180" x2="148" y2="180" stroke="#000000" stroke-width="1.5" marker-start="url(#arrow)" marker-end="url(#arrow)" />
+    <line x1="110" y1="142" x2="110" y2="218" stroke="#000000" stroke-width="1.5" marker-start="url(#arrow)" marker-end="url(#arrow)" />
+    <text x="64" y="184" font-family="sans-serif" font-size="13" text-anchor="end" fill="#000000">-x</text>
+    <text x="156" y="184" font-family="sans-serif" font-size="13" text-anchor="start" fill="#000000">+x</text>
+    <text x="110" y="133" font-family="sans-serif" font-size="13" text-anchor="middle" fill="#000000">+y</text>
+    <text x="110" y="233" font-family="sans-serif" font-size="13" text-anchor="middle" fill="#000000">-y</text>
+  </g>
+
+  <!-- 2. RIGHT FACE (+x) -->
+  <g transform="translate(325, 30)">
+    <polyline points="234,115 234,8 125,8" fill="none" stroke="#000000" stroke-width="1.5" marker-start="url(#arrow)" marker-end="url(#arrow)" />
+    <text x="112" y="13" font-family="sans-serif" font-size="13" text-anchor="end" fill="#000000">U</text>
+    <text x="234" y="132" font-family="sans-serif" font-size="13" text-anchor="middle" fill="#000000">V</text>
+
+    <rect x="0" y="20" width="220" height="220" fill="#ffffff" stroke="#000000" stroke-width="1.5" />
+
+    <rect x="184" y="20" width="36" height="20" fill="#ffffff" stroke="#000000" stroke-width="1.2" />
+    <text x="202" y="34" font-family="sans-serif" font-size="12" text-anchor="middle" fill="#000000">Start</text>
+    <rect x="0" y="220" width="32" height="20" fill="#ffffff" stroke="#000000" stroke-width="1.2" />
+    <text x="16" y="234" font-family="sans-serif" font-size="12" text-anchor="middle" fill="#000000">End</text>
+
+    <text x="110" y="95" font-family="sans-serif" font-size="20" text-anchor="middle" fill="#000000">Right</text>
+    <text x="110" y="118" font-family="sans-serif" font-size="20" text-anchor="middle" fill="#000000">Face</text>
+
+    <line x1="72" y1="180" x2="148" y2="180" stroke="#000000" stroke-width="1.5" marker-start="url(#arrow)" marker-end="url(#arrow)" />
+    <line x1="110" y1="142" x2="110" y2="218" stroke="#000000" stroke-width="1.5" marker-start="url(#arrow)" marker-end="url(#arrow)" />
+    <text x="64" y="184" font-family="sans-serif" font-size="13" text-anchor="end" fill="#000000">-z</text>
+    <text x="156" y="184" font-family="sans-serif" font-size="13" text-anchor="start" fill="#000000">+z</text>
+    <text x="110" y="133" font-family="sans-serif" font-size="13" text-anchor="middle" fill="#000000">+y</text>
+    <text x="110" y="233" font-family="sans-serif" font-size="13" text-anchor="middle" fill="#000000">-y</text>
+  </g>
+
+  <!-- 3. TOP FACE (+y) [FIXED: +x Left, -x Right] -->
+  <g transform="translate(615, 30)">
+    <polyline points="234,115 234,8 125,8" fill="none" stroke="#000000" stroke-width="1.5" marker-start="url(#arrow)" marker-end="url(#arrow)" />
+    <text x="112" y="13" font-family="sans-serif" font-size="13" text-anchor="end" fill="#000000">U</text>
+    <text x="234" y="132" font-family="sans-serif" font-size="13" text-anchor="middle" fill="#000000">V</text>
+
+    <rect x="0" y="20" width="220" height="220" fill="#ffffff" stroke="#000000" stroke-width="1.5" />
+
+    <rect x="184" y="20" width="36" height="20" fill="#ffffff" stroke="#000000" stroke-width="1.2" />
+    <text x="202" y="34" font-family="sans-serif" font-size="12" text-anchor="middle" fill="#000000">Start</text>
+    <rect x="0" y="220" width="32" height="20" fill="#ffffff" stroke="#000000" stroke-width="1.2" />
+    <text x="16" y="234" font-family="sans-serif" font-size="12" text-anchor="middle" fill="#000000">End</text>
+
+    <text x="110" y="95" font-family="sans-serif" font-size="20" text-anchor="middle" fill="#000000">Top</text>
+    <text x="110" y="118" font-family="sans-serif" font-size="20" text-anchor="middle" fill="#000000">Face</text>
+
+    <line x1="72" y1="180" x2="148" y2="180" stroke="#000000" stroke-width="1.5" marker-start="url(#arrow)" marker-end="url(#arrow)" />
+    <line x1="110" y1="142" x2="110" y2="218" stroke="#000000" stroke-width="1.5" marker-start="url(#arrow)" marker-end="url(#arrow)" />
+    <text x="64" y="184" font-family="sans-serif" font-size="13" text-anchor="end" fill="#000000">+x</text>
+    <text x="156" y="184" font-family="sans-serif" font-size="13" text-anchor="start" fill="#000000">-x</text>
+    <text x="110" y="133" font-family="sans-serif" font-size="13" text-anchor="middle" fill="#000000">-z</text>
+    <text x="110" y="233" font-family="sans-serif" font-size="13" text-anchor="middle" fill="#000000">+z</text>
+  </g>
+
+  <!-- ================= ROW 2: BACK, LEFT, BOTTOM ================= -->
+
+  <!-- 4. BACK FACE (+z) -->
+  <g transform="translate(35, 315)">
+    <polyline points="234,115 234,8 125,8" fill="none" stroke="#000000" stroke-width="1.5" marker-start="url(#arrow)" marker-end="url(#arrow)" />
+    <text x="112" y="13" font-family="sans-serif" font-size="13" text-anchor="end" fill="#000000">U</text>
+    <text x="234" y="132" font-family="sans-serif" font-size="13" text-anchor="middle" fill="#000000">V</text>
+
+    <rect x="0" y="20" width="220" height="220" fill="#ffffff" stroke="#000000" stroke-width="1.5" />
+
+    <rect x="184" y="20" width="36" height="20" fill="#ffffff" stroke="#000000" stroke-width="1.2" />
+    <text x="202" y="34" font-family="sans-serif" font-size="12" text-anchor="middle" fill="#000000">Start</text>
+    <rect x="0" y="220" width="32" height="20" fill="#ffffff" stroke="#000000" stroke-width="1.2" />
+    <text x="16" y="234" font-family="sans-serif" font-size="12" text-anchor="middle" fill="#000000">End</text>
+
+    <text x="110" y="95" font-family="sans-serif" font-size="20" text-anchor="middle" fill="#000000">Back</text>
+    <text x="110" y="118" font-family="sans-serif" font-size="20" text-anchor="middle" fill="#000000">Face</text>
+
+    <line x1="72" y1="180" x2="148" y2="180" stroke="#000000" stroke-width="1.5" marker-start="url(#arrow)" marker-end="url(#arrow)" />
+    <line x1="110" y1="142" x2="110" y2="218" stroke="#000000" stroke-width="1.5" marker-start="url(#arrow)" marker-end="url(#arrow)" />
+    <text x="64" y="184" font-family="sans-serif" font-size="13" text-anchor="end" fill="#000000">+x</text>
+    <text x="156" y="184" font-family="sans-serif" font-size="13" text-anchor="start" fill="#000000">-x</text>
+    <text x="110" y="133" font-family="sans-serif" font-size="13" text-anchor="middle" fill="#000000">+y</text>
+    <text x="110" y="233" font-family="sans-serif" font-size="13" text-anchor="middle" fill="#000000">-y</text>
+  </g>
+
+  <!-- 5. LEFT FACE (-x) -->
+  <g transform="translate(325, 315)">
+    <polyline points="234,115 234,8 125,8" fill="none" stroke="#000000" stroke-width="1.5" marker-start="url(#arrow)" marker-end="url(#arrow)" />
+    <text x="112" y="13" font-family="sans-serif" font-size="13" text-anchor="end" fill="#000000">U</text>
+    <text x="234" y="132" font-family="sans-serif" font-size="13" text-anchor="middle" fill="#000000">V</text>
+
+    <rect x="0" y="20" width="220" height="220" fill="#ffffff" stroke="#000000" stroke-width="1.5" />
+
+    <rect x="184" y="20" width="36" height="20" fill="#ffffff" stroke="#000000" stroke-width="1.2" />
+    <text x="202" y="34" font-family="sans-serif" font-size="12" text-anchor="middle" fill="#000000">Start</text>
+    <rect x="0" y="220" width="32" height="20" fill="#ffffff" stroke="#000000" stroke-width="1.2" />
+    <text x="16" y="234" font-family="sans-serif" font-size="12" text-anchor="middle" fill="#000000">End</text>
+
+    <text x="110" y="95" font-family="sans-serif" font-size="20" text-anchor="middle" fill="#000000">Left</text>
+    <text x="110" y="118" font-family="sans-serif" font-size="20" text-anchor="middle" fill="#000000">Face</text>
+
+    <line x1="72" y1="180" x2="148" y2="180" stroke="#000000" stroke-width="1.5" marker-start="url(#arrow)" marker-end="url(#arrow)" />
+    <line x1="110" y1="142" x2="110" y2="218" stroke="#000000" stroke-width="1.5" marker-start="url(#arrow)" marker-end="url(#arrow)" />
+    <text x="64" y="184" font-family="sans-serif" font-size="13" text-anchor="end" fill="#000000">+z</text>
+    <text x="156" y="184" font-family="sans-serif" font-size="13" text-anchor="start" fill="#000000">-z</text>
+    <text x="110" y="133" font-family="sans-serif" font-size="13" text-anchor="middle" fill="#000000">+y</text>
+    <text x="110" y="233" font-family="sans-serif" font-size="13" text-anchor="middle" fill="#000000">-y</text>
+  </g>
+
+  <!-- 6. BOTTOM FACE (-y) [FIXED: +x Left, -x Right] -->
+  <g transform="translate(615, 315)">
+    <polyline points="234,115 234,8 125,8" fill="none" stroke="#000000" stroke-width="1.5" marker-start="url(#arrow)" marker-end="url(#arrow)" />
+    <text x="112" y="13" font-family="sans-serif" font-size="13" text-anchor="end" fill="#000000">U</text>
+    <text x="234" y="132" font-family="sans-serif" font-size="13" text-anchor="middle" fill="#000000">V</text>
+
+    <rect x="0" y="20" width="220" height="220" fill="#ffffff" stroke="#000000" stroke-width="1.5" />
+
+    <rect x="184" y="20" width="36" height="20" fill="#ffffff" stroke="#000000" stroke-width="1.2" />
+    <text x="202" y="34" font-family="sans-serif" font-size="12" text-anchor="middle" fill="#000000">Start</text>
+    <rect x="0" y="220" width="32" height="20" fill="#ffffff" stroke="#000000" stroke-width="1.2" />
+    <text x="16" y="234" font-family="sans-serif" font-size="12" text-anchor="middle" fill="#000000">End</text>
+
+    <text x="110" y="95" font-family="sans-serif" font-size="20" text-anchor="middle" fill="#000000">Bottom</text>
+    <text x="110" y="118" font-family="sans-serif" font-size="20" text-anchor="middle" fill="#000000">Face</text>
+
+    <line x1="72" y1="180" x2="148" y2="180" stroke="#000000" stroke-width="1.5" marker-start="url(#arrow)" marker-end="url(#arrow)" />
+    <line x1="110" y1="142" x2="110" y2="218" stroke="#000000" stroke-width="1.5" marker-start="url(#arrow)" marker-end="url(#arrow)" />
+    <text x="64" y="184" font-family="sans-serif" font-size="13" text-anchor="end" fill="#000000">+x</text>
+    <text x="156" y="184" font-family="sans-serif" font-size="13" text-anchor="start" fill="#000000">-x</text>
+    <text x="110" y="133" font-family="sans-serif" font-size="13" text-anchor="middle" fill="#000000">+z</text>
+    <text x="110" y="233" font-family="sans-serif" font-size="13" text-anchor="middle" fill="#000000">-z</text>
+  </g>
+
+  <!-- ================= BOTTOM SECTION: 3D GIZMO & ISOMETRIC CUBE ================= -->
+
+  <!-- 3D Axis Gizmo -->
+  <g transform="translate(320, 715)">
+    <!-- +y / -y vertical -->
+    <line x1="0" y1="68" x2="0" y2="-68" stroke="#000000" stroke-width="1.5" marker-start="url(#arrow)" marker-end="url(#arrow)" />
+    <text x="0" y="-76" font-family="sans-serif" font-size="14" text-anchor="middle" fill="#000000">+y</text>
+    <text x="0" y="84" font-family="sans-serif" font-size="14" text-anchor="middle" fill="#000000">-y</text>
+
+    <!-- -x (up-left) / +x (down-right) -->
+    <line x1="-58" y1="-20" x2="58" y2="20" stroke="#000000" stroke-width="1.5" marker-start="url(#arrow)" marker-end="url(#arrow)" />
+    <text x="-66" y="-22" font-family="sans-serif" font-size="14" text-anchor="end" fill="#000000">-x</text>
+    <text x="66" y="26" font-family="sans-serif" font-size="14" text-anchor="start" fill="#000000">+x</text>
+
+    <!-- +z (down-left) / -z (up-right) -->
+    <line x1="-46" y1="34" x2="46" y2="-34" stroke="#000000" stroke-width="1.5" marker-start="url(#arrow)" marker-end="url(#arrow)" />
+    <text x="-52" y="46" font-family="sans-serif" font-size="14" text-anchor="end" fill="#000000">+z</text>
+    <text x="52" y="-36" font-family="sans-serif" font-size="14" text-anchor="start" fill="#000000">-z</text>
+  </g>
+
+  <!-- 3D Isometric Cube -->
+  <g transform="translate(535, 715)">
+    <!-- Top Diamond -->
+    <polygon points="0,-105 100,-62 0,-18 -100,-62" fill="#ffffff" stroke="#000000" stroke-width="5" stroke-linejoin="round" />
+    <!-- Left Face (Back Face, +z) -->
+    <polygon points="-100,-62 0,-18 0,108 -100,64" fill="#ffffff" stroke="#000000" stroke-width="5" stroke-linejoin="round" />
+    <!-- Right Face (Right Face, +x) -->
+    <polygon points="0,-18 100,-62 100,64 0,108" fill="#ffffff" stroke="#000000" stroke-width="5" stroke-linejoin="round" />
+
+    <!-- Cube Face Labels -->
+    <text x="0" y="-66" font-family="sans-serif" font-size="14" text-anchor="middle" transform="rotate(-24, 0, -66)" fill="#000000">Top</text>
+    <text x="0" y="-50" font-family="sans-serif" font-size="14" text-anchor="middle" transform="rotate(-24, 0, -50)" fill="#000000">Face</text>
+
+    <text x="-50" y="20" font-family="sans-serif" font-size="14" text-anchor="middle" transform="skewY(24)" fill="#000000">Back</text>
+    <text x="-50" y="36" font-family="sans-serif" font-size="14" text-anchor="middle" transform="skewY(24)" fill="#000000">Face</text>
+
+    <text x="50" y="20" font-family="sans-serif" font-size="14" text-anchor="middle" transform="skewY(-24)" fill="#000000">Right</text>
+    <text x="50" y="36" font-family="sans-serif" font-size="14" text-anchor="middle" transform="skewY(-24)" fill="#000000">Face</text>
+  </g>
+</svg>

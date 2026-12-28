@@ -287,11 +287,6 @@ include::{generated}/validity/structs/XrSurfaceAnchorCreateCompletionANDROID.ado
 ===== Create Terrain Anchor
 [source,cpp]
 ----
-PFN_xrCreateSpatialContextAsyncEXT xrCreateSpatialContextAsyncEXT;
-PFN_xrCreateSpatialContextCompleteEXT xrCreateSpatialContextCompleteEXT;
-PFN_xrCreateSurfaceAnchorAsyncANDROID xrCreateSurfaceAnchorAsyncANDROID;
-PFN_xrPollFutureEXT xrPollFutureEXT;
-PFN_xrCreateSurfaceAnchorCompleteANDROID xrCreateSurfaceAnchorCompleteANDROID;
 XrInstance instance;
 XrSession session;
 XrGeospatialTrackerANDROID geospatialTracker;

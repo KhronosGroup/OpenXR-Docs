@@ -1,0 +1,430 @@
+// Copyright (c) 2023-2026, Google LLC
+//
+// SPDX-License-Identifier: CC-BY-4.0
+
+include::{generated}/meta/XR_ANDROID_light_estimation_cubemap.adoc[]
+
+*Last Modified Date*::
+    2025-12-05
+
+*IP Status*::
+    No known IP claims.
+
+*Contributors*::
+    Salar Khan, Google +
+    Scott Chung, Google +
+    Jared Finder, Google +
+    Spencer Quin, Google +
+    Levana Chen, Google +
+    Nihav Jain, Google +
+    Jürgen Sturm, Google +
+
+==== Overview
+
+This extension builds upon the basic apiext:XR_ANDROID_light_estimation
+extension.
+It adds support for getting cubemap lighting estimates, which provides more
+detailed estimates about the lighting in the physical environment.
+
+[NOTE]
+.Note
+====
+The mechanism for getting the light estimate data is the same as the basic
+extension, except that slink:XrCubemapLightEstimatorCreateInfoANDROID is
+chained to the slink:XrLightEstimatorCreateInfoANDROID when creating the
+light estimator handle.
+====
+
+==== Inspect system capability
+
+[open,refpage='XrSystemCubemapLightEstimationPropertiesANDROID',type='structs',desc='System property for cubemap light estimation',xrefs='XrSystemProperties xrGetSystemProperties']
+--
+
+include::{generated}/api/structs/XrSystemCubemapLightEstimationPropertiesANDROID.adoc[]
+
+.Member Descriptions
+****
+* pname:type is the elink:XrStructureType of this structure.
+* pname:next is code:NULL or a pointer to the next structure in a structure
+  chain.
+  No such structures are defined in core OpenXR or this extension.
+* pname:supportsCubemapLightEstimation is an basetype:XrBool32, indicating
+  if the current system supports cubemap light estimation.
+****
+
+An application can: inspect whether the system is capable of supporting
+cubemap light estimation by extending slink:XrSystemProperties with
+slink:XrSystemCubemapLightEstimationPropertiesANDROID structure when calling
+flink:xrGetSystemProperties.
+
+If the runtime returns ename:XR_FALSE for
+pname:supportsCubemapLightEstimation and
+slink:XrCubemapLightEstimatorCreateInfoANDROID has been chained to
+slink:XrLightEstimatorCreateInfoANDROID, the runtime must: return
+ename:XR_ERROR_FEATURE_UNSUPPORTED from flink:xrCreateLightEstimatorANDROID.
+
+include::{generated}/validity/structs/XrSystemCubemapLightEstimationPropertiesANDROID.adoc[]
+--
+
+==== Getting supported cubemap resolutions
+
+[open,refpage='xrEnumerateCubemapLightingResolutionsANDROID',type='protos',desc='Returns a list of supported cubemap resolutions']
+--
+
+include::{generated}/api/protos/xrEnumerateCubemapLightingResolutionsANDROID.adoc[]
+
+.Parameter Descriptions
+****
+* pname:instance is an slink:XrInstance created previously.
+* pname:systemId is the basetype:XrSystemId retrieved previously by
+  flink:xrGetSystem for which to get the supported cubemap resolutions.
+* pname:resolutionCapacityInput is the code:uint32_t capacity of the
+  pname:resolutions array, or 0 to indicate a request to retrieve the
+  required capacity.
+* pname:resolutionCountOutput is a pointer to a code:uint32_t which is set
+  by the runtime to the number of elements written to pname:resolutions, or
+  to the required capacity if pname:resolutionCapacityInput is 0 or
+  insufficient.
+* pname:resolutions is an array of code:uint32_t which is populated by the
+  runtime with the supported cubemap resolutions.
+* See the <<fundamentals-buffer-size-parameters>> section for a detailed
+  description of retrieving the required pname:resolutions size.
+****
+
+A cubemap resolution indicates the width and height of each face of the
+cubemap in pixels.
+The application chooses one of the supported resolutions to pass in
+slink:XrCubemapLightEstimatorCreateInfoANDROID::pname:cubemapResolution when
+creating the light estimator handle.
+If the runtime sets
+slink:XrSystemCubemapLightEstimationPropertiesANDROID::pname:supportsCubemapLightEstimation
+to ename:XR_FALSE, it must: also set pname:resolutionCountOutput to 0.
+
+Runtimes must: always return identical buffer contents from this enumeration
+for the given pname:systemId and for the lifetime of the pname:instance.
+
+include::{generated}/validity/protos/xrEnumerateCubemapLightingResolutionsANDROID.adoc[]
+--
+
+==== Getting supported cubemap color formats
+
+[open,refpage='XrCubemapLightingColorFormatANDROID',type='enums',desc='The color format of the cubemap lighting',xrefs='XrCubemapLightingDataANDROID']
+--
+The elink:XrCubemapLightingColorFormatANDROID enumeration identifies color
+formats for lighting estimation cubemaps.
+
+include::{generated}/api/enums/XrCubemapLightingColorFormatANDROID.adoc[]
+
+The enumerants have the following meanings:
+
+include::{generated}/api/enums/XrCubemapLightingColorFormatANDROID.comments.adoc[]
+--
+
+[open,refpage='xrEnumerateCubemapLightingColorFormatsANDROID',type='protos',desc='Returns a list of supported cubemap color formats']
+--
+
+include::{generated}/api/protos/xrEnumerateCubemapLightingColorFormatsANDROID.adoc[]
+
+.Parameter Descriptions
+****
+* pname:instance is an slink:XrInstance created previously.
+* pname:systemId is the basetype:XrSystemId retrieved previously by
+  flink:xrGetSystem for which to get the supported cubemap color formats.
+* pname:colorFormatCapacityInput is the code:uint32_t capacity of the
+  pname:colorFormats array, or 0 to indicate a request to retrieve the
+  required capacity.
+* pname:colorFormatCountOutput is a pointer to a code:uint32_t which is set
+  by the runtime to the number of elements written to pname:colorFormats, or
+  to the required capacity if pname:colorFormatCapacityInput is 0 or
+  insufficient.
+* pname:colorFormats is an array of
+  elink:XrCubemapLightingColorFormatANDROID which is populated by the
+  runtime with the supported cubemap color formats.
+* See the <<fundamentals-buffer-size-parameters>> section for a detailed
+  description of retrieving the required pname:colorFormats size.
+****
+
+The application chooses a supported color format to use in
+slink:XrCubemapLightEstimatorCreateInfoANDROID::pname:colorFormat when
+creating the light estimator handle.
+If the runtime sets
+slink:XrSystemCubemapLightEstimationPropertiesANDROID::pname:supportsCubemapLightEstimation
+to ename:XR_FALSE, it must: also set pname:colorFormatCountOutput to 0.
+
+Runtimes must: always return identical buffer contents from this enumeration
+for the given pname:systemId and for the lifetime of the pname:instance.
+
+include::{generated}/validity/protos/xrEnumerateCubemapLightingColorFormatsANDROID.adoc[]
+--
+
+==== Create a cubemap light estimator handle
+
+[open,refpage='XrCubemapLightEstimatorCreateInfoANDROID',type='structs',desc='Information to create a light estimator that provides cubemap light estimation',xrefs='xrCreateLightEstimatorANDROID XrLightEstimatorANDROID XrCubemapLightingColorFormatANDROID']
+--
+
+include::{generated}/api/structs/XrCubemapLightEstimatorCreateInfoANDROID.adoc[]
+
+.Member Descriptions
+****
+* pname:type is the elink:XrStructureType of this structure.
+* pname:next is code:NULL or a pointer to the next structure in a structure
+  chain.
+* pname:cubemapResolution is a code:uint32_t indicating the resolution of
+  the cubemap lighting to use.
+* pname:colorFormat is an elink:XrCubemapLightingColorFormatANDROID
+  indicating the color format of the cubemap lighting data to use.
+* pname:reproject is an basetype:XrBool32 indicating whether to reproject
+  cubemap lighting to the application base space.
+****
+
+The slink:XrCubemapLightEstimatorCreateInfoANDROID structure describes the
+information to create an slink:XrLightEstimatorANDROID handle to be capable
+of providing cubemap lighting estimates.
+If slink:XrCubemapLightEstimatorCreateInfoANDROID::pname:cubemapResolution
+is not one of the resolutions returned by
+flink:xrEnumerateCubemapLightingResolutionsANDROID, the runtime must: return
+ename:XR_ERROR_FEATURE_UNSUPPORTED from flink:xrCreateLightEstimatorANDROID.
+If slink:XrCubemapLightEstimatorCreateInfoANDROID::pname:colorFormat is not
+one of the color formats returned by
+flink:xrEnumerateCubemapLightingColorFormatsANDROID, the runtime must:
+return ename:XR_ERROR_FEATURE_UNSUPPORTED from
+flink:xrCreateLightEstimatorANDROID.
+
+include::{generated}/validity/structs/XrCubemapLightEstimatorCreateInfoANDROID.adoc[]
+--
+
+==== Cubemap light estimates
+
+[open,refpage='XrCubemapLightingDataANDROID',type='structs',desc='Contains data about cubemap lighting',xrefs='xrGetLightEstimateANDROID XrAmbientLightANDROID XrSphericalHarmonicsANDROID XrDirectionalLightANDROID']
+--
+
+include::{generated}/api/structs/XrCubemapLightingDataANDROID.adoc[]
+
+.Member Descriptions
+****
+* pname:type is the elink:XrStructureType of this structure.
+* pname:next is code:NULL or a pointer to the next structure in a structure
+  chain.
+  For more details about the structure chain, see the structure being
+  extended (slink:XrLightEstimateANDROID).
+* pname:state is the elink:XrLightEstimateStateANDROID representing the
+  state of the light estimate.
+* pname:imageBufferSize is a code:uint32_t indicating the byte size of each
+  face image buffer in the cubemap.
+* pname:imageBufferRight is a code:uint8_t buffer to populate with the right
+  face image of the cubemap.
+* pname:imageBufferLeft is a code:uint8_t buffer to populate with the left
+  face image of the cubemap.
+* pname:imageBufferTop is a code:uint8_t buffer to populate with the top
+  face image of the cubemap.
+* pname:imageBufferBottom is a code:uint8_t buffer to populate with the
+  bottom face image of the cubemap.
+* pname:imageBufferFront is a code:uint8_t buffer to populate with the front
+  face image of the cubemap.
+* pname:imageBufferBack is a code:uint8_t buffer to populate with the back
+  face image of the cubemap.
+* pname:rotation is an slink:XrQuaternionf populated by the runtime to
+  indicate the rotation of the cubemap.
+* pname:centerExposureTime is an basetype:XrTime populated by the runtime to
+  indicate the time the cubemap was captured.
+****
+
+This structure can: be chained to the slink:XrLightEstimateANDROID.
+The runtime must: only populate this structure in
+flink:xrGetLightEstimateANDROID if the
+slink:XrCubemapLightEstimatorCreateInfoANDROID was used to create the light
+estimator handle.
+The application must: allocate the appropriate amount of memory for the
+image buffers which is dependent on the values set in
+slink:XrCubemapLightEstimatorCreateInfoANDROID::pname:cubemapResolution and
+slink:XrCubemapLightEstimatorCreateInfoANDROID::pname:colorFormat when
+creating the light estimator handle.
+The application must: set
+slink:XrCubemapLightingDataANDROID::pname:imageBufferSize to the capacity of
+each face image buffer in bytes.
+If the application is not using cubemap light estimation or if
+slink:XrCubemapLightingDataANDROID::pname:imageBufferSize is not large
+enough for the runtime to populate the image buffers, the runtime must: set
+slink:XrCubemapLightingDataANDROID::pname:state to
+ename:XR_LIGHT_ESTIMATE_STATE_INVALID_ANDROID.
+
+If the application set
+slink:XrCubemapLightEstimatorCreateInfoANDROID::pname:reproject to
+ename:XR_TRUE when creating the light estimator handle, the runtime must:
+set slink:XrCubemapLightingDataANDROID::pname:rotation to the identity
+rotation and ensure the internal rotated cubemap is reprojected onto the
+faces of an identity cubemap in the application base space.
+
+The layout of the lighting cubemap is the same as the OpenGL cubemap layout,
+as shown in the <<fig-ANDROID_light_estimation-cubemap-layout, following
+image>>.
+
+[[fig-ANDROID_light_estimation-cubemap-layout]]
+image::images/XR_ANDROID_light_estimation_cubemap_layout.svg[opts="inline", width=600, pdfwidth=70%,  align="center", title="Cubemap layout."]
+
+In OpenGL, it is specified that U is right and V is down, but that is when
+looking at the outer face of the cubemap.
+In the diagram above, the inner faces of the cubemap are shown, so that is
+why U is left and V is down because it is essentially a mirror image.
+
+include::{generated}/validity/structs/XrCubemapLightingDataANDROID.adoc[]
+--
+
+==== Example code for light estimation
+
+The following example code demonstrates how to get all possible light
+estimation quantities from the runtime
+
+[source,cpp]
+----
+XrSession session;  // Created at app startup
+XrInstance instance; // Created at app startup
+XrSpace appSpace;   // Created previously.
+XrSystemId systemId; // Retrieved previously by xrGetSystem
+PFN_xrCreateLightEstimatorANDROID xrCreateLightEstimatorANDROID; // Created previously.
+PFN_xrDestroyLightEstimatorANDROID xrDestroyLightEstimatorANDROID; // Created previously.
+PFN_xrGetLightEstimateANDROID xrGetLightEstimateANDROID; // Created previously.
+PFN_xrEnumerateCubemapLightingResolutionsANDROID xrEnumerateCubemapLightingResolutionsANDROID; // Created previously.
+PFN_xrEnumerateCubemapLightingColorFormatsANDROID xrEnumerateCubemapLightingColorFormatsANDROID; // Created previously.
+
+XrSystemCubemapLightEstimationPropertiesANDROID props {
+  .type = XR_TYPE_SYSTEM_CUBEMAP_LIGHT_ESTIMATION_PROPERTIES_ANDROID,
+};
+XrSystemProperties base {
+  .type = XR_TYPE_SYSTEM_PROPERTIES,
+  .next = &props,
+};
+CHK_XR(xrGetSystemProperties(instance, systemId, &base));
+if (!props.supportsCubemapLightEstimation) {
+   // Cubemap light estimation is not supported
+}
+
+uint32_t cubemapResolution = 0;
+std::vector<uint32_t> supportedCubemapResolutions;
+uint32_t resolutionCount;
+CHK_XR(xrEnumerateCubemapLightingResolutionsANDROID(
+  instance, systemId, 0, &resolutionCount, nullptr));
+supportedCubemapResolutions.resize(resolutionCount);
+if (resolutionCount == 0) {
+  // No cubemap lighting supported
+} else {
+  CHK_XR(xrEnumerateCubemapLightingResolutionsANDROID(
+    instance, systemId, resolutionCount, &resolutionCount, supportedCubemapResolutions.data()));
+  cubemapResolution = supportedCubemapResolutions[0];
+}
+
+uint32_t pixelCount = cubemapResolution * cubemapResolution;
+
+XrCubemapLightingColorFormatANDROID colorFormat;
+uint32_t colorFormatCount = 0;
+CHK_XR(xrEnumerateCubemapLightingColorFormatsANDROID(instance, systemId, 0, &colorFormatCount, nullptr));
+std::vector<XrCubemapLightingColorFormatANDROID> supportedColorFormats(colorFormatCount);
+if (colorFormatCount == 0) {
+  // No supported color formats for cubemap lighting. Cannot use cubemap
+  // light estimation.
+} else {
+  CHK_XR(xrEnumerateCubemapLightingColorFormatsANDROID(
+    instance, systemId, colorFormatCount, &colorFormatCount, supportedColorFormats.data()));
+  colorFormat = supportedColorFormats[0];
+}
+
+uint32_t pixelSize = 0;
+switch (colorFormat) {
+  case XR_CUBEMAP_LIGHTING_COLOR_FORMAT_R32G32B32_SFLOAT_ANDROID:
+    pixelSize = 3 * sizeof(float);
+    break;
+  case XR_CUBEMAP_LIGHTING_COLOR_FORMAT_R32G32B32A32_SFLOAT_ANDROID:
+    pixelSize = 4 * sizeof(float);
+    break;
+  case XR_CUBEMAP_LIGHTING_COLOR_FORMAT_R16G16B16A16_SFLOAT_ANDROID:
+    pixelSize = 4 * sizeof(uint16_t);
+    break;
+  default:
+    // Should not happen since the color format was validated previously.
+    break;
+}
+
+uint32_t perFaceImageBufferSize = pixelCount * pixelSize;
+
+XrLightEstimatorANDROID estimator;
+XrCubemapLightEstimatorCreateInfoANDROID cubemapCreateInfo {
+  .type = XR_TYPE_CUBEMAP_LIGHT_ESTIMATOR_CREATE_INFO_ANDROID,
+  .cubemapResolution = cubemapResolution,
+  .colorFormat = colorFormat,
+  .reproject = XR_TRUE,
+};
+XrLightEstimatorCreateInfoANDROID basicCreateInfo {
+  .type = XR_TYPE_LIGHT_ESTIMATOR_CREATE_INFO_ANDROID,
+  .next = &cubemapCreateInfo,
+};
+CHK_XR(xrCreateLightEstimatorANDROID(session, &basicCreateInfo, &estimator));
+
+std::vector<uint8_t> cubemapBuffer(perFaceImageBufferSize * 6); // 6 faces * perFaceImageBufferSize
+
+// Every frame
+XrTime updateTime;  // Time used for the current frame's simulation update.
+
+XrLightEstimateGetInfoANDROID info {
+  .type = XR_TYPE_LIGHT_ESTIMATE_GET_INFO_ANDROID,
+  .space = appSpace,
+  .time = updateTime,
+};
+
+XrCubemapLightingDataANDROID cubemap {
+  .type = XR_TYPE_CUBEMAP_LIGHTING_DATA_ANDROID,
+  .next = nullptr,
+  .imageBufferSize = perFaceImageBufferSize,
+  .imageBufferRight = cubemapBuffer.data() + 0 * perFaceImageBufferSize,
+  .imageBufferLeft = cubemapBuffer.data() + 1 * perFaceImageBufferSize,
+  .imageBufferTop = cubemapBuffer.data() + 2 * perFaceImageBufferSize,
+  .imageBufferBottom = cubemapBuffer.data() + 3 * perFaceImageBufferSize,
+  .imageBufferFront = cubemapBuffer.data() + 4 * perFaceImageBufferSize,
+  .imageBufferBack = cubemapBuffer.data() + 5 * perFaceImageBufferSize,
+};
+
+XrDirectionalLightANDROID directionalLight {
+  .type = XR_TYPE_DIRECTIONAL_LIGHT_ANDROID,
+  .next = &cubemap,
+};
+
+XrSphericalHarmonicsANDROID totalSh {
+  .type = XR_TYPE_SPHERICAL_HARMONICS_ANDROID,
+  .next = &directionalLight,
+  .kind = XR_SPHERICAL_HARMONICS_KIND_TOTAL_ANDROID,
+};
+
+XrAmbientLightANDROID ambientLight {
+  .type = XR_TYPE_AMBIENT_LIGHT_ANDROID,
+  .next = &totalSh,
+};
+
+XrLightEstimateANDROID estimate {
+  .type = XR_TYPE_LIGHT_ESTIMATE_ANDROID,
+  .next = &ambientLight,
+};
+
+XrResult result = xrGetLightEstimateANDROID(estimator, &info, &estimate);
+if (result == XR_SUCCESS &&
+    estimate.state == XR_LIGHT_ESTIMATE_STATE_VALID_ANDROID) {
+  // use cubemap, directionalLight, totalSh, and
+  // ambientLight if each struct has a valid state field
+
+  if (cubemap.state == XR_LIGHT_ESTIMATE_STATE_VALID_ANDROID) {
+    // use cubemap
+    if (cubemapCreateInfo.reproject == XR_TRUE) {
+      // cubemap.rotation is an identity quaternion
+    }
+  }
+}
+
+// When you want to disable light estimation
+CHK_XR(xrDestroyLightEstimatorANDROID(estimator));
+
+----
+
+include::{generated}/interfaces/XR_ANDROID_light_estimation_cubemap.adoc[leveloffset=1]
+
+==== Version History
+
+* Revision 1, 2025-12-05 (Salar Khan)
+** Initial extension description

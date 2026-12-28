@@ -177,7 +177,7 @@ or slink:XrVisibilityMaskKHR::pname:indexCapacityInput is `0`, the runtime
 must: respond as if both fields were set to `0`, returning the vertex count
 and index count through slink:XrVisibilityMaskKHR::pname:vertexCountOutput
 or slink:XrVisibilityMaskKHR::pname:indexCountOutput respectively.
-If a view mask for the specified view isn't available, the returned vertex
+If a view mask for the specified view is not available, the returned vertex
 and index counts must: be `0`.
 
 include::{generated}/validity/protos/xrGetVisibilityMaskKHR.adoc[]

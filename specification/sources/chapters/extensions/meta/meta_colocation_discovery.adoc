@@ -152,11 +152,10 @@ corresponding completion event, the runtime must: set the
 slink:XrEventDataStartColocationAdvertisementCompleteMETA::pname:result
 field to an appropriate error code instead of ename:XR_SUCCESS.
 
-See
-<<XR_META_colocation_discovery-advertisement-normal, Advertisement Process - Normal>>
-and
-<<XR_META_colocation_discovery-advertisement-runtime-stop, Advertisement Process - Runtime Stop>>
-for sample flows incorporating use of
+See <<XR_META_colocation_discovery-advertisement-normal, Advertisement
+Process - Normal>> and
+<<XR_META_colocation_discovery-advertisement-runtime-stop, Advertisement
+Process - Runtime Stop>> for sample flows incorporating use of
 flink:xrStartColocationAdvertisementMETA.
 
 include::{generated}/validity/protos/xrStartColocationAdvertisementMETA.adoc[]
@@ -285,11 +284,10 @@ event.
 When the slink:XrSession is destroyed, the runtime must: stop all active
 advertisements started from the same slink:XrSession.
 
-See
-<<XR_META_colocation_discovery-advertisement-normal, Advertisement Process - Normal>>
-and
-<<XR_META_colocation_discovery-advertisement-runtime-stop, Advertisement Process - Runtime Stop>>
-for sample flows that show how
+See <<XR_META_colocation_discovery-advertisement-normal, Advertisement
+Process - Normal>> and
+<<XR_META_colocation_discovery-advertisement-runtime-stop, Advertisement
+Process - Runtime Stop>> for sample flows that show how
 slink:XrEventDataColocationAdvertisementCompleteMETA is used.
 
 include::{generated}/validity/structs/XrEventDataColocationAdvertisementCompleteMETA.adoc[]
@@ -350,9 +348,8 @@ corresponding completion event, the runtime must: set the
 slink:XrEventDataStopColocationAdvertisementCompleteMETA::pname:result field
 to an appropriate error code instead of ename:XR_SUCCESS.
 
-See
-<<XR_META_colocation_discovery-advertisement-normal, Advertisement Process - Normal>>
-for a sample flow incorporating use of
+See <<XR_META_colocation_discovery-advertisement-normal, Advertisement
+Process - Normal>> for a sample flow incorporating use of
 flink:xrStopColocationAdvertisementMETA.
 
 include::{generated}/validity/protos/xrStopColocationAdvertisementMETA.adoc[]
@@ -514,11 +511,10 @@ corresponding completion event, the runtime must: set the
 slink:XrEventDataStartColocationDiscoveryCompleteMETA::pname:result field to
 ename:XR_COLOCATION_DISCOVERY_ALREADY_DISCOVERING_META.
 
-See
-<<XR_META_colocation_discovery-discovery-normal, Discovery Process>>
-and
-<<XR_META_colocation_discovery-discovery-runtime-stop, Discovery Process Stopped Early>>
-for sample flows incorporating use of flink:xrStartColocationDiscoveryMETA.
+See <<XR_META_colocation_discovery-discovery-normal, Discovery Process>> and
+<<XR_META_colocation_discovery-discovery-runtime-stop, Discovery Process
+Stopped Early>> for sample flows incorporating use of
+flink:xrStartColocationDiscoveryMETA.
 
 include::{generated}/validity/protos/xrStartColocationDiscoveryMETA.adoc[]
 --
@@ -611,11 +607,9 @@ The value of pname:advertisementUuid matches the value returned in
 slink:XrEventDataStartColocationAdvertisementCompleteMETA::pname:advertisementUuid
 on the advertising device.
 
-See
-<<XR_META_colocation_discovery-discovery-normal, Discovery Process>>
-and
-<<XR_META_colocation_discovery-discovery-runtime-stop, Discovery Process Stopped Early>>
-for sample flows that show how
+See <<XR_META_colocation_discovery-discovery-normal, Discovery Process>> and
+<<XR_META_colocation_discovery-discovery-runtime-stop, Discovery Process
+Stopped Early>> for sample flows that show how
 slink:XrEventDataColocationDiscoveryResultMETA is used.
 
 include::{generated}/validity/structs/XrEventDataColocationDiscoveryResultMETA.adoc[]
@@ -657,11 +651,9 @@ the colocation discovery for any reason.
 When the slink:XrSession is destroyed, the runtime must: stop all active
 advertisements started from the same slink:XrSession.
 
-See
-<<XR_META_colocation_discovery-discovery-normal, Discovery Process>>
-and
-<<XR_META_colocation_discovery-discovery-runtime-stop, Discovery Process Stopped Early>>
-for sample flows that show how
+See <<XR_META_colocation_discovery-discovery-normal, Discovery Process>> and
+<<XR_META_colocation_discovery-discovery-runtime-stop, Discovery Process
+Stopped Early>> for sample flows that show how
 slink:XrEventDataColocationDiscoveryCompleteMETA is used.
 
 include::{generated}/validity/structs/XrEventDataColocationDiscoveryCompleteMETA.adoc[]
@@ -722,9 +714,8 @@ corresponding completion event, the runtime must: set the
 slink:XrEventDataStopColocationDiscoveryCompleteMETA::pname:result field to
 an appropriate error code instead of ename:XR_SUCCESS.
 
-See
-<<XR_META_colocation_discovery-discovery-normal, Discovery Process>>
-for a sample flow incorporating use of flink:xrStopColocationDiscoveryMETA.
+See <<XR_META_colocation_discovery-discovery-normal, Discovery Process>> for
+a sample flow incorporating use of flink:xrStopColocationDiscoveryMETA.
 
 include::{generated}/validity/protos/xrStopColocationDiscoveryMETA.adoc[]
 --

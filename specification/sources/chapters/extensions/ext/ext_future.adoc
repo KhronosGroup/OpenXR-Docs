@@ -361,20 +361,9 @@ include::{generated}/validity/structs/XrFutureCancelInfoEXT.adoc[]
 --
 
 The elink:XrFutureStateEXT enumerates the possible future lifecycle states:
+
 include::{generated}/api/enums/XrFutureStateEXT.adoc[]
-
-.Enumerant Descriptions
-****
-* ename:XR_FUTURE_STATE_PENDING_EXT.
-  The state of a future that is waiting for the async operation to conclude.
-  This is typically the initial state of a future returned from an async
-  function.
-* ename:XR_FUTURE_STATE_READY_EXT.
-  The state of a future when the result of the async operation is ready.
-  The application can: retrieve the result by calling the associated
-  completion function.
-****
-
+include::{generated}/api/enums/XrFutureStateEXT.comments.adoc[]
 
 [[fig-EXT_future-lifecycle]]
 image::images/ext_future_lifecycle.svg[opts="inline", align="center", title="basetype:XrFutureEXT Lifecycle"]

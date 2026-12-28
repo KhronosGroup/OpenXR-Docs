@@ -97,27 +97,27 @@ SPDX-License-Identifier: Apache-2.0 OR MIT
     </enums>
 
     <commands>
-        <command successcodes="XR_SUCCESS" errorcodes="XR_ERROR_VALIDATION_FAILURE">
+        <command successcodes="XR_SUCCESS" errorcodes="XR_ERROR_SIZE_INSUFFICIENT,XR_ERROR_VALIDATION_FAILURE">
             <proto><type>XrResult</type> <name>xrGetBuffer</name></proto>
             <param><type>XrInstance</type> <name>instance</name></param>
             <param><type>XrStructBuffer</type>* <name>buffer</name></param>
         </command>
-        <command successcodes="XR_SUCCESS" errorcodes="XR_ERROR_VALIDATION_FAILURE">
+        <command successcodes="XR_SUCCESS" errorcodes="XR_ERROR_SIZE_INSUFFICIENT,XR_ERROR_VALIDATION_FAILURE">
             <proto><type>XrResult</type> <name>xrGetNumbers</name></proto>
             <param><type>XrInstance</type> <name>instance</name></param>
             <param><type>XrStructNum</type>* <name>numbers</name></param>
         </command>
-        <command successcodes="XR_SUCCESS" errorcodes="XR_ERROR_VALIDATION_FAILURE">
+        <command successcodes="XR_SUCCESS" errorcodes="XR_ERROR_SIZE_INSUFFICIENT,XR_ERROR_VALIDATION_FAILURE">
             <proto><type>XrResult</type> <name>xrGetVelocities</name></proto>
             <param><type>XrInstance</type> <name>instance</name></param>
             <param><type>XrStructY</type>* <name>velocities</name></param>
         </command>
-        <command successcodes="XR_SUCCESS" errorcodes="XR_ERROR_VALIDATION_FAILURE">
+        <command successcodes="XR_SUCCESS" errorcodes="XR_ERROR_SIZE_INSUFFICIENT,XR_ERROR_VALIDATION_FAILURE">
             <proto><type>XrResult</type> <name>xrGetVertices</name></proto>
             <param><type>XrInstance</type> <name>instance</name></param>
             <param><type>XrStructEx</type>* <name>vertices</name></param>
         </command>
-        <command successcodes="XR_SUCCESS" errorcodes="XR_ERROR_VALIDATION_FAILURE">
+        <command successcodes="XR_SUCCESS" errorcodes="XR_ERROR_SIZE_INSUFFICIENT,XR_ERROR_VALIDATION_FAILURE">
             <proto><type>XrResult</type> <name>xrGetChildren</name></proto>
             <param><type>XrInstance</type> <name>instance</name></param>
             <param><type>XrStructChild</type>* <name>children</name></param>

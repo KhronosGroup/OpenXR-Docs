@@ -45,8 +45,8 @@ SPDX-License-Identifier: Apache-2.0 OR MIT
     </types>
 
     <enums name="XrResult" type="enum">
-        <enum value="0"    name="XR_SUCCESS"/>
-        <enum value="-1"   name="XR_ERROR_VALIDATION_FAILURE"/>
+        <enum value="0"    name="XR_SUCCESS"                  comment="Function successfully completed."/>
+        <enum value="-1"   name="XR_ERROR_VALIDATION_FAILURE" comment="The function usage was invalid in some way."/>
     </enums>
 
     <enums name="XrStructureType" type="enum">

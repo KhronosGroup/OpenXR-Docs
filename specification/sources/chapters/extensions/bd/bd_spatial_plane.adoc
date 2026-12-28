@@ -23,6 +23,9 @@ This extension requires apiext:XR_BD_spatial_sensing to be enabled.
 
 ==== Permission
 
+[open,refpage='com.picovr.permission.SPATIAL_DATA',type='freeform',desc='Permission for vendor-specific spatial entity access']
+--
+[[com.picovr.permission.SPATIAL_DATA]]
 :bd-spatial-permission-capability: spatial plane
 include::{config}/bd_spatial_data_perm.adoc[]
 
@@ -39,6 +42,18 @@ endif::XR_BD_spatial_mesh[]
 ifdef::XR_BD_spatial_scene[]
 This permission is also used by apiext:XR_BD_spatial_scene.
 endif::XR_BD_spatial_scene[]
+
+
+ifdef::XR_BD_dynamic_object_tracking[]
+This permission is also used by apiext:XR_BD_dynamic_object_tracking.
+endif::XR_BD_dynamic_object_tracking[]
+
+
+ifdef::XR_BD_spatial_light_estimation[]
+This permission is also used by apiext:XR_BD_spatial_light_estimation.
+endif::XR_BD_spatial_light_estimation[]
+
+--
 
 ==== Inspect System Capability
 

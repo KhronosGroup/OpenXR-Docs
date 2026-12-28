@@ -90,7 +90,7 @@ The application creates an slink:XrTrackableTrackerANDROID by calling
 flink:xrCreateTrackableTrackerANDROID and specifying
 ename:XR_TRACKABLE_TYPE_MARKER_ANDROID as the trackable type in
 slink:XrTrackableTrackerCreateInfoANDROID::pname:trackableType as well as
-setting a setting a valid configuration by adding a
+setting a setting a valid configuration by adding an
 slink:XrTrackableMarkerConfigurationANDROID to the next chain of
 slink:XrTrackableTrackerCreateInfoANDROID.
 
@@ -120,7 +120,7 @@ include::{generated}/api/structs/XrTrackableMarkerConfigurationANDROID.adoc[]
   markers from a given dictionary to track.
 ****
 
-The application must: set a valid configuration by adding a
+The application must: set a valid configuration by adding an
 slink:XrTrackableMarkerConfigurationANDROID to the
 slink:XrTrackableTrackerCreateInfoANDROID::pname:next chain when calling
 flink:xrCreateTrackableTrackerANDROID with
@@ -336,7 +336,7 @@ std::vector<XrTrackableMarkerANDROID> markers(markerProperty.maxMarkerCount, {
 uint32_t markerSize = 0;
 CHK_XR(xrGetAllTrackablesANDROID(markerTracker, markerProperty.maxMarkerCount, &markerSize,
                                  trackables.data()));
-for (int i = 0; i < markerSize; i++) {
+for (uint32_t i = 0; i < markerSize; i++) {
     XrTrackableGetInfoANDROID getInfo {
       .type = XR_TYPE_TRACKABLE_GET_INFO_ANDROID,
       .next = nullptr,

@@ -106,7 +106,8 @@ anchors by supplying their spatial entity IDs.
 
 The flink:xrCreateSpatialAnchorSpaceFromIdANDROID function creates an
 slink:XrSpace handle by providing an basetype:XrSpatialEntityIdEXT in the
-slink:XrSpatialAnchorSpaceFromIdCreateInfoANDROID::entityId field.
+slink:XrSpatialAnchorSpaceFromIdCreateInfoANDROID::pname:anchorEntityId
+field.
 
 Runtime must: return ename:XR_ERROR_VALIDATION_FAILURE if the
 slink:XrSpatialContextEXT passed to
@@ -134,13 +135,13 @@ include::{generated}/api/structs/XrSpatialAnchorSpaceFromIdCreateInfoANDROID.ado
 ****
 
 The runtime must: return ename:XR_ERROR_SPATIAL_ENTITY_ID_INVALID_EXT if
-slink:XrSpatialAnchorSpaceFromIdCreateInfoANDROID::entityId is not a valid
-ID for `spatialContext`.
+slink:XrSpatialAnchorSpaceFromIdCreateInfoANDROID::pname:anchorEntityId is
+not a valid ID for `spatialContext`.
 
 The runtime must: return
 ename:XR_ERROR_SPATIAL_ANCHOR_ENTITY_ID_INVALID_ANDROID if
-slink:XrSpatialAnchorSpaceFromIdCreateInfoANDROID::entityId is not a valid
-entity ID for an anchor.
+slink:XrSpatialAnchorSpaceFromIdCreateInfoANDROID::pname:anchorEntityId is
+not a valid entity ID for an anchor.
 
 include::{generated}/validity/structs/XrSpatialAnchorSpaceFromIdCreateInfoANDROID.adoc[]
 --

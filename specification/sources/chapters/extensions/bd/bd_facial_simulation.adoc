@@ -459,11 +459,6 @@ CHK_XR(xrCreateFaceTrackerBD(session, &info, &faceTracker));
 XrFrameState frameState; // previously returned from xrWaitFrame
 const XrTime time = frameState.predictedDisplayTime;
 
-XrFacialSimulationDataGetInfoBD infoBd {
-  .type = XR_TYPE_FACIAL_SIMULATION_DATA_GET_INFO_BD,
-  .time = time,
-};
-
 XrFacialSimulationDataGetInfoBD getInfo {
     .type = XR_TYPE_FACIAL_SIMULATION_DATA_GET_INFO_BD,
     .time = time,

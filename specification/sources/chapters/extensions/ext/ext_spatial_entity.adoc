@@ -306,7 +306,7 @@ include::{generated}/api/protos/xrEnumerateSpatialCapabilityFeaturesEXT.adoc[]
 * See the <<fundamentals-buffer-size-parameters>> section for a detailed
   description of retrieving the required pname:capabilityFeatures size.
 ****
-The application discovers the features supported by a given system for a
+The application discovers the features supported by a given system for an
 elink:XrSpatialCapabilityEXT by using
 flink:xrEnumerateSpatialCapabilityFeaturesEXT.
 
@@ -366,7 +366,7 @@ The application can: create an slink:XrSpatialContextEXT handle by:
 
 The runtime must: return
 ename:XR_ERROR_SPATIAL_CAPABILITY_CONFIGURATION_INVALID_EXT if
-slink:XrSpatialContextCreateInfoEXT::capabilityConfigCount is 0.
+slink:XrSpatialContextCreateInfoEXT::pname:capabilityConfigCount is 0.
 A spatial context handle needs at least one capability.
 
 The runtime must: return ename:XR_ERROR_SPATIAL_CAPABILITY_UNSUPPORTED_EXT
@@ -778,8 +778,8 @@ If the application does not provide a list of spatial component types in
 slink:XrSpatialDiscoverySnapshotCreateInfoEXT::pname:componentTypes, the
 runtime must: include all the spatial entities in the snapshot that have the
 set of components which are enumerated in
-slink:XrSpatialCapabilityConfigurationBaseHeaderEXT::enabledComponents for
-the capabilities configured for pname:spatialContext.
+slink:XrSpatialCapabilityConfigurationBaseHeaderEXT::pname:enabledComponents
+for the capabilities configured for pname:spatialContext.
 The runtime must: include the data for all the enabled components of the
 capabilities configured for pname:spatialContext.
 
@@ -1016,6 +1016,8 @@ slink:XrSpatialComponentDataQueryResultEXT::pname:next that does not
 correspond to any of the components listed in
 slink:XrSpatialComponentDataQueryConditionEXT::pname:componentTypes, the
 runtime must: return ename:XR_ERROR_VALIDATION_FAILURE.
+The runtime must: perform this check even if
+slink:XrSpatialComponentDataQueryResultEXT::pname:entityIdCapacityInput is 0.
 
 The application can: choose to attach the list structures corresponding to
 only a subset of components listed in
@@ -1025,6 +1027,22 @@ only wishes to know the ids and tracking state of the spatial entities that
 satisfy the pname:queryCondition.
 The runtime must: not treat the absence of list structures from the
 slink:XrSpatialComponentDataQueryResultEXT::pname:next chain as a failure.
+
+If slink:XrSpatialComponentDataQueryResultEXT::pname:entityIdCapacityInput
+or
+slink:XrSpatialComponentDataQueryResultEXT::pname:entityStateCapacityInput
+is 0, the runtime must: ignore the element count and array of each attached
+list structure.
+Otherwise, the runtime must: return ename:XR_ERROR_VALIDATION_FAILURE if the
+array of an attached list structure is code:NULL.
+Otherwise, the runtime must: return ename:XR_ERROR_SIZE_INSUFFICIENT if the
+element count of an attached list structure is less than
+slink:XrSpatialComponentDataQueryResultEXT::pname:entityIdCountOutput.
+This count includes any entries set to dlink:XR_NULL_SPATIAL_ENTITY_ID_EXT.
+If the runtime returns either error, it must: not write to
+slink:XrSpatialComponentDataQueryResultEXT::pname:entityIds,
+slink:XrSpatialComponentDataQueryResultEXT::pname:entityStates, or the array
+of any attached list structure.
 
 If slink:XrEventDataReferenceSpaceChangePending is queued and
 slink:XrEventDataReferenceSpaceChangePending::pname:changeTime elapsed while
@@ -1042,8 +1060,9 @@ is 0, the runtime must: populate pname:queryResult with all the entities
 If additional query conditions are added to
 slink:XrSpatialComponentDataQueryConditionEXT::pname:next, the runtime must:
 treat those as an "AND" with the component types availability i.e. the
-runtime must: populate slink:XrSpatialComponentDataQueryResultEXT::entityIds
-only with entities that satisfy all of the provided conditions.
+runtime must: populate
+slink:XrSpatialComponentDataQueryResultEXT::pname:entityIds only with
+entities that satisfy all of the provided conditions.
 The runtime must: populate the component data in the list structures in the
 same order as the entities in
 slink:XrSpatialComponentDataQueryResultEXT::pname:entityIds i.e. the
@@ -1269,32 +1288,7 @@ include::{generated}/api/enums/XrSpatialBufferTypeEXT.adoc[]
 The elink:XrSpatialBufferTypeEXT enumeration identifies the different data
 types of the buffer represented basetype:XrSpatialBufferIdEXT.
 
-.Enumerant Descriptions
-****
-* ename:XR_SPATIAL_BUFFER_TYPE_STRING_EXT.
-  The basetype:XrSpatialBufferIdEXT can: be passed to
-  flink:xrGetSpatialBufferStringEXT to retrieve a string buffer.
-* ename:XR_SPATIAL_BUFFER_TYPE_UINT8_EXT.
-  The basetype:XrSpatialBufferIdEXT can: be passed to
-  flink:xrGetSpatialBufferUint8EXT to retrieve a code:uint8_t buffer.
-* ename:XR_SPATIAL_BUFFER_TYPE_UINT16_EXT.
-  The basetype:XrSpatialBufferIdEXT can: be passed to
-  flink:xrGetSpatialBufferUint16EXT to retrieve a code:uint16_t buffer.
-* ename:XR_SPATIAL_BUFFER_TYPE_UINT32_EXT.
-  The basetype:XrSpatialBufferIdEXT can: be passed to
-  flink:xrGetSpatialBufferUint32EXT to retrieve a code:uint32_t buffer.
-* ename:XR_SPATIAL_BUFFER_TYPE_FLOAT_EXT.
-  The basetype:XrSpatialBufferIdEXT can: be passed to
-  flink:xrGetSpatialBufferFloatEXT to retrieve a code:float buffer.
-* ename:XR_SPATIAL_BUFFER_TYPE_VECTOR2F_EXT.
-  The basetype:XrSpatialBufferIdEXT can: be passed to
-  flink:xrGetSpatialBufferVector2fEXT to retrieve an slink:XrVector2f
-  buffer.
-* ename:XR_SPATIAL_BUFFER_TYPE_VECTOR3F_EXT.
-  The basetype:XrSpatialBufferIdEXT can: be passed to
-  flink:xrGetSpatialBufferVector3fEXT to retrieve an slink:XrVector3f
-  buffer.
-****
+include::{generated}/api/enums/XrSpatialBufferTypeEXT.comments.adoc[]
 --
 
 [open,refpage='xrGetSpatialBufferStringEXT',type='protos',desc='Get string data of a component',xrefs='xrQuerySpatialComponentDataEXT XrSpatialBufferEXT']
@@ -1768,9 +1762,9 @@ The runtime must: return ename:XR_ERROR_VALIDATION_FAILURE from
 flink:xrQuerySpatialComponentDataEXT if
 slink:XrSpatialComponentBounded2DListEXT is in the next chain of
 slink:XrSpatialComponentDataQueryResultEXT::pname:next but
-slink:XrSpatialComponentDataQueryConditionEXT::componentTypeCount is not
-zero and ename:XR_SPATIAL_COMPONENT_TYPE_BOUNDED_2D_EXT is not included in
-slink:XrSpatialComponentDataQueryConditionEXT::pname:componentTypes.
+slink:XrSpatialComponentDataQueryConditionEXT::pname:componentTypeCount is
+not zero and ename:XR_SPATIAL_COMPONENT_TYPE_BOUNDED_2D_EXT is not included
+in slink:XrSpatialComponentDataQueryConditionEXT::pname:componentTypes.
 
 The runtime must: return ename:XR_ERROR_SIZE_INSUFFICIENT from
 flink:xrQuerySpatialComponentDataEXT if pname:boundCount is less than
@@ -1833,9 +1827,9 @@ The runtime must: return ename:XR_ERROR_VALIDATION_FAILURE from
 flink:xrQuerySpatialComponentDataEXT if
 slink:XrSpatialComponentBounded3DListEXT is in the next chain of
 slink:XrSpatialComponentDataQueryResultEXT::pname:next but
-slink:XrSpatialComponentDataQueryConditionEXT::componentTypeCount is not
-zero and ename:XR_SPATIAL_COMPONENT_TYPE_BOUNDED_3D_EXT is not included in
-slink:XrSpatialComponentDataQueryConditionEXT::pname:componentTypes.
+slink:XrSpatialComponentDataQueryConditionEXT::pname:componentTypeCount is
+not zero and ename:XR_SPATIAL_COMPONENT_TYPE_BOUNDED_3D_EXT is not included
+in slink:XrSpatialComponentDataQueryConditionEXT::pname:componentTypes.
 
 The runtime must: return ename:XR_ERROR_SIZE_INSUFFICIENT from
 flink:xrQuerySpatialComponentDataEXT if pname:boundCount is less than
@@ -1897,8 +1891,8 @@ The runtime must: return ename:XR_ERROR_VALIDATION_FAILURE from
 flink:xrQuerySpatialComponentDataEXT if
 slink:XrSpatialComponentParentListEXT is in the next chain of
 slink:XrSpatialComponentDataQueryResultEXT::pname:next but
-slink:XrSpatialComponentDataQueryConditionEXT::componentTypeCount is not
-zero and ename:XR_SPATIAL_COMPONENT_TYPE_PARENT_EXT is not included in
+slink:XrSpatialComponentDataQueryConditionEXT::pname:componentTypeCount is
+not zero and ename:XR_SPATIAL_COMPONENT_TYPE_PARENT_EXT is not included in
 slink:XrSpatialComponentDataQueryConditionEXT::pname:componentTypes.
 
 The runtime must: return ename:XR_ERROR_SIZE_INSUFFICIENT from
@@ -1981,8 +1975,8 @@ The runtime must: return ename:XR_ERROR_VALIDATION_FAILURE from
 flink:xrQuerySpatialComponentDataEXT if
 slink:XrSpatialComponentMesh3DListEXT is in the next chain of
 slink:XrSpatialComponentDataQueryResultEXT::pname:next but
-slink:XrSpatialComponentDataQueryConditionEXT::componentTypeCount is not
-zero and ename:XR_SPATIAL_COMPONENT_TYPE_MESH_3D_EXT is not included in
+slink:XrSpatialComponentDataQueryConditionEXT::pname:componentTypeCount is
+not zero and ename:XR_SPATIAL_COMPONENT_TYPE_MESH_3D_EXT is not included in
 slink:XrSpatialComponentDataQueryConditionEXT::pname:componentTypes.
 
 The runtime must: return ename:XR_ERROR_SIZE_INSUFFICIENT from
@@ -2068,7 +2062,7 @@ pattern:
   slink:XrSpatialContextEXT before using
   flink:xrCreateSpatialDiscoverySnapshotAsyncEXT to discover spatial
   entities.
-  Once this async operation is complete, the application receives a
+  Once this async operation is complete, the application receives an
   slink:XrSpatialSnapshotEXT handle.
 
 * The application queries for the entities and the component data included
@@ -2229,7 +2223,7 @@ auto discoverSpatialEntities = [&](XrSpatialContextEXT spatialContext, XrTime ti
 
     CHK_XR(xrQuerySpatialComponentDataEXT(completion.snapshot, &queryCond, &queryResult));
 
-    for (int32_t i = 0; i < queryResult.entityIdCountOutput; ++i) {
+    for (uint32_t i = 0; i < queryResult.entityIdCountOutput; ++i) {
       if (entityStates[i] == XR_SPATIAL_ENTITY_TRACKING_STATE_TRACKING_EXT) {
         // 2D extents for entity entityIds[i] is bounded2d[i].extents.
       }
@@ -2327,7 +2321,7 @@ queryResult.next = &fooList;
 
 CHK_XR(xrQuerySpatialComponentDataEXT(snapshot, &queryCond, &queryResult));
 
-for (int32_t i = 0; i < queryResult.entityIdCountOutput; ++i) {
+for (uint32_t i = 0; i < queryResult.entityIdCountOutput; ++i) {
   // foo component data for entity entityIds[i]
   if (fooBuffers[i].bufferType == XR_SPATIAL_BUFFER_TYPE_VECTOR3F_EXT) {
     XrSpatialBufferGetInfoEXT getInfo {
@@ -2403,8 +2397,8 @@ for (int32_t i = 0; i < queryResult.entityIdCountOutput; ++i) {
 ** Component data
 ** Component list structure to query data
 ** Configuration
-* When writing an api that provides the application with a
-  basetype:XrSpatialBufferIdEXT, it must: be accompanied by a
+* When writing an api that provides the application with an
+  basetype:XrSpatialBufferIdEXT, it must: be accompanied by an
   elink:XrSpatialBufferTypeEXT to inform the application of the data type of
   the buffer, so that the application can: use an appropriate
   ftext:xrGetSpatialBuffer* function to retrieve the actual contents of the
@@ -2444,8 +2438,8 @@ application using the API.
   type is enumerated for.
 * It is possible that a single spatial entity has multiple components on it,
   each providing it with a label from their own semantic label set.
-  Consider the following example with some hypothetical semantic label sets -
-  stext:XrSpatialObjectSemanticLabel, which might have values like chair,
+  Consider the following example with some hypothetical semantic label sets
+  - stext:XrSpatialObjectSemanticLabel, which might have values like chair,
   sofa, table etc., stext:XrSpatialSofaBrand, which might have values like
   IKEA, Wayfair, etc., and stext:XrSpatialIkeaSofa, which might have
   specific IKEA model names of sofas.

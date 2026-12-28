@@ -626,7 +626,7 @@ The slink:XrViewState and slink:XrView member data may: change on subsequent
 calls to flink:xrLocateViews, and so applications must: not assume it to be
 constant.
 
-If an application gives a pname:viewLocateInfo with a
+If an application gives a pname:viewLocateInfo with an
 slink:XrViewLocateInfo::pname:viewConfigurationType that was not passed in
 the session's call to flink:xrBeginSession via the
 slink:XrSessionBeginInfo::pname:primaryViewConfigurationType, or enabled
@@ -743,7 +743,7 @@ The flag bits have the following meanings:
   pname:position fields if this flag is unset.
   When a view loses tracking, runtimes should: continue to provide valid but
   untracked view pname:position values that are inferred or last-known, so
-  long as it's still meaningful for the application to render content using
+  long as it is still meaningful for the application to render content using
   that position, clearing ename:XR_VIEW_STATE_POSITION_TRACKED_BIT until
   tracking is recovered.
 * ename:XR_VIEW_STATE_ORIENTATION_TRACKED_BIT indicates whether all
@@ -756,7 +756,7 @@ The flag bits have the following meanings:
   When a view loses tracking, runtimes should: continue to provide valid but
   untracked view pname:position values that are inferred or last-known, e.g.
   based on neck model updates, inertial dead reckoning, or a last-known
-  position, so long as it's still meaningful for the application to render
+  position, so long as it is still meaningful for the application to render
   content using that position.
 ****
 --
@@ -1054,8 +1054,8 @@ swapchain that has no released swapchain image.
 
 ename:XR_ERROR_LAYER_LIMIT_EXCEEDED must: be returned if
 slink:XrFrameEndInfo::pname:layerCount exceeds
-slink:XrSystemGraphicsProperties::maxLayerCount or if the runtime is unable
-to composite the specified layers due to resource constraints.
+slink:XrSystemGraphicsProperties::pname:maxLayerCount or if the runtime is
+unable to composite the specified layers due to resource constraints.
 
 ename:XR_ERROR_SWAPCHAIN_RECT_INVALID must: be returned if
 slink:XrFrameEndInfo::pname:layers contains a composition layer which
@@ -1101,7 +1101,7 @@ include::{generated}/api/structs/XrFrameEndInfo.adoc[]
   blend mode>> for this frame.
 * pname:layerCount is the number of composition layers in this frame.
   The maximum supported layer count is identified by
-  slink:XrSystemGraphicsProperties::maxLayerCount.
+  slink:XrSystemGraphicsProperties::pname:maxLayerCount.
   If layerCount is greater than the maximum supported layer count then
   ename:XR_ERROR_LAYER_LIMIT_EXCEEDED must: be returned.
 * pname:layers is a pointer to an array of
@@ -1362,7 +1362,7 @@ include::{generated}/api/structs/XrCompositionLayerProjectionView.adoc[]
   slink:XrCompositionLayerProjectionView.
 * pname:fov is the slink:XrFovf for this projection element.
 * pname:subImage is the image layer slink:XrSwapchainSubImage to use.
-  The swapchain must: have been created with a
+  The swapchain must: have been created with an
   slink:XrSwapchainCreateInfo::pname:faceCount of 1.
 ****
 
@@ -1404,7 +1404,7 @@ include::{generated}/api/structs/XrCompositionLayerQuad.adoc[]
   is evaluated over time.
 * pname:eyeVisibility is the elink:XrEyeVisibility for this layer.
 * pname:subImage is the image layer slink:XrSwapchainSubImage to use.
-  The swapchain must: have been created with a
+  The swapchain must: have been created with an
   slink:XrSwapchainCreateInfo::pname:faceCount of 1.
 * pname:pose is an slink:XrPosef defining the position and orientation of
   the quad in the reference frame of the pname:space.
@@ -1413,8 +1413,8 @@ include::{generated}/api/structs/XrCompositionLayerQuad.adoc[]
 
 The slink:XrCompositionLayerQuad layer is useful for user interface elements
 or 2D content rendered into the virtual world.
-The layer's slink:XrSwapchainSubImage::swapchain image is applied to a quad
-in the virtual world space.
+The layer's slink:XrSwapchainSubImage::pname:swapchain image is applied to a
+quad in the virtual world space.
 Only front face of the quad surface is visible; the back face is not visible
 and must: not be drawn by the runtime.
 A quad layer has no thickness; it is a two-dimensional object positioned and
@@ -1439,15 +1439,7 @@ The elink:XrEyeVisibility enum selects which of the viewer's eyes to display
 a layer to:
 
 include::{generated}/api/enums/XrEyeVisibility.adoc[]
-
-.Enumerant Descriptions
-****
-* ename:XR_EYE_VISIBILITY_BOTH displays the layer to both eyes.
-* ename:XR_EYE_VISIBILITY_LEFT displays the layer to the viewer's physical
-  left eye.
-* ename:XR_EYE_VISIBILITY_RIGHT displays the layer to the viewer's physical
-  right eye.
-****
+include::{generated}/api/enums/XrEyeVisibility.comments.adoc[]
 --
 
 

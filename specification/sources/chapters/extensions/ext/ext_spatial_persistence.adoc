@@ -698,7 +698,7 @@ auto discoverSpatialEntities = [&](XrSpatialContextEXT spatialContext, XrTime ti
 
     CHK_XR(xrQuerySpatialComponentDataEXT(completion.snapshot, &queryCond, &queryResult));
 
-    for (int32_t i = 0; i < queryResult.entityIdCountOutput; ++i) {
+    for (uint32_t i = 0; i < queryResult.entityIdCountOutput; ++i) {
       // persistenceData[i].persistUuid is the UUID of the persisted entity whose entity ID is entityIds[i].
       // The persistenceData array is essentially the uuids persisted in the scope that the current
       // XrSpatialPersistenceContextEXT is configured with.
@@ -814,7 +814,7 @@ auto discoverSpatialEntities = [&](XrSpatialContextEXT spatialContext, XrTime ti
 
     CHK_XR(xrQuerySpatialComponentDataEXT(completion.snapshot, &queryCond, &queryResult));
 
-    for (int32_t i = 0; i < queryResult.entityIdCountOutput; ++i) {
+    for (uint32_t i = 0; i < queryResult.entityIdCountOutput; ++i) {
       if (persistenceData[i].persistState == XR_SPATIAL_PERSISTENCE_STATE_LOADED_EXT) {
         // persistenceData[i].persistUuid, requested by the app, is present in the persistence scope
         // and its corresponding entity ID and state are entityIds[i] & entityStates[i] respectively.

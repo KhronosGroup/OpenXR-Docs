@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE xml>
+<registry>
+    <comment>
+Copyright (c) 2017-2026 The Khronos Group Inc.
+
+SPDX-License-Identifier: Apache-2.0 OR MIT
+    </comment>
+
+    <enums name="XrResult" type="enum" comment="Error and return codes">
+        <enum value="0"    name="XR_SUCCESS"                  comment="Function successfully completed."/>
+        <enum value="-1"   name="XR_ERROR_SIZE_INSUFFICIENT"  comment="The supplied size was smaller than required."/>
+        <enum value="-2"   name="XR_ERROR_VALIDATION_FAILURE" comment="The function usage was invalid in some way."/>
+    </enums>
+
+    <types>
+        <type name="openxr_platform_defines" category="include">#include "openxr_platform_defines.h"</type>
+        <type requires="openxr_platform_defines" name="uint32_t"/>
+        <type requires="openxr_platform_defines" name="int64_t"/>
+
+        <type category="define">
+#if !defined(XR_DEFINE_HANDLE)
+#if (XR_PTR_SIZE == 8)
+    #define <name>XR_DEFINE_HANDLE</name>(object) typedef struct object##_T* object;
+#else
+    #define XR_DEFINE_HANDLE(object) typedef uint64_t object;
+#endif
+#endif
+        </type>
+
+        <type category="handle"><type>XR_DEFINE_HANDLE</type>(<name>XrInstance</name>)</type>
+        <type name="XrResult" category="enum"/>
+    </types>
+
+    <commands>
+        <!-- Inverted InputCapacity / OutputCount suffixes violate two-call naming -->
+        <command successcodes="XR_SUCCESS" errorcodes="XR_ERROR_SIZE_INSUFFICIENT,XR_ERROR_VALIDATION_FAILURE">
+            <proto><type>XrResult</type> <name>xrEnumerateSupportedFormats</name></proto>
+            <param><type>XrInstance</type> <name>instance</name></param>
+            <param optional="true"><type>uint32_t</type> <name>supportedFormatsInputCapacity</name></param>
+            <param><type>uint32_t</type>* <name>supportedFormatsOutputCount</name></param>
+            <param optional="true" len="supportedFormatsInputCapacity"><type>int64_t</type>* <name>supportedFormats</name></param>
+        </command>
+    </commands>
+
+    <feature api="openxr" name="XR_VERSION_1_0" number="1.0">
+        <require comment="Header boilerplate">
+            <type name="openxr_platform_defines"/>
+        </require>
+        <require comment="Types and commands defined by this test fixture">
+            <type    name="XR_DEFINE_HANDLE"/>
+            <type    name="XrInstance"/>
+            <type    name="XrResult"/>
+            <command name="xrEnumerateSupportedFormats"/>
+        </require>
+    </feature>
+</registry>

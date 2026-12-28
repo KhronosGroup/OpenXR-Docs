@@ -321,8 +321,8 @@ If the application does not provide a list of spatial component types in
 slink:XrSpatialRaycastSnapshotCreateInfoANDROID::pname:componentTypes, the
 runtime must: include all the spatial entities in the snapshot that have the
 set of components which are enumerated in
-slink:XrSpatialCapabilityConfigurationBaseHeaderEXT::enabledComponents for
-raycast supported capabilities configured for pname:spatialContext.
+slink:XrSpatialCapabilityConfigurationBaseHeaderEXT::pname:enabledComponents
+for raycast supported capabilities configured for pname:spatialContext.
 The runtime must: include the data for all the enabled components of the
 raycast supported capabilities configured for pname:spatialContext.
 

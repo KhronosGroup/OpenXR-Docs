@@ -182,8 +182,8 @@ slink:XrSpatialComponentObjectSemanticLabelListEXT is in the
 slink:XrSpatialComponentDataQueryResultEXT::pname:next chain but
 ename:XR_SPATIAL_COMPONENT_TYPE_OBJECT_SEMANTIC_LABEL_EXT is not included in
 slink:XrSpatialComponentDataQueryConditionEXT::pname:componentTypes and
-slink:XrSpatialComponentDataQueryConditionEXT::componentTypeCount is not
-zero.
+slink:XrSpatialComponentDataQueryConditionEXT::pname:componentTypeCount is
+not zero.
 
 The runtime must: return ename:XR_ERROR_SIZE_INSUFFICIENT from
 flink:xrQuerySpatialComponentDataEXT if pname:semanticLabelCount is less
@@ -319,8 +319,8 @@ slink:XrSpatialComponentKeyboardSemanticLabelListEXT is in the
 slink:XrSpatialComponentDataQueryResultEXT::pname:next chain but
 ename:XR_SPATIAL_COMPONENT_TYPE_KEYBOARD_SEMANTIC_LABEL_EXT is not included
 in slink:XrSpatialComponentDataQueryConditionEXT::pname:componentTypes and
-slink:XrSpatialComponentDataQueryConditionEXT::componentTypeCount is not
-zero.
+slink:XrSpatialComponentDataQueryConditionEXT::pname:componentTypeCount is
+not zero.
 
 The runtime must: return ename:XR_ERROR_SIZE_INSUFFICIENT from
 flink:xrQuerySpatialComponentDataEXT if pname:semanticLabelCount is less
@@ -388,8 +388,8 @@ slink:XrSpatialComponentMouseSemanticLabelListEXT is in the
 slink:XrSpatialComponentDataQueryResultEXT::pname:next chain but
 ename:XR_SPATIAL_COMPONENT_TYPE_MOUSE_SEMANTIC_LABEL_EXT is not included in
 slink:XrSpatialComponentDataQueryConditionEXT::pname:componentTypes and
-slink:XrSpatialComponentDataQueryConditionEXT::componentTypeCount is not
-zero.
+slink:XrSpatialComponentDataQueryConditionEXT::pname:componentTypeCount is
+not zero.
 
 The runtime must: return ename:XR_ERROR_SIZE_INSUFFICIENT from
 flink:xrQuerySpatialComponentDataEXT if pname:semanticLabelCount is less
@@ -602,7 +602,7 @@ auto discoverSpatialEntities = [&](XrSpatialContextEXT spatialContext, XrTime ti
 
     CHK_XR(xrQuerySpatialComponentDataEXT(completion.snapshot, &queryCond, &queryResult));
 
-    for (int32_t i = 0; i < queryResult.entityIdCountOutput; ++i) {
+    for (uint32_t i = 0; i < queryResult.entityIdCountOutput; ++i) {
       if (entityStates[i] != XR_SPATIAL_ENTITY_TRACKING_STATE_TRACKING_EXT) {
         continue;
       }
