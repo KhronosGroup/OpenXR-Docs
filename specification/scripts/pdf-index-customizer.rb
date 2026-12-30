@@ -53,7 +53,7 @@ module Asciidoctor::Pdf
   end
 
   if const_defined?("IndexTermGroup")
-    IndexCatalog.prepend(IndexTermGroupExtension)
+    IndexTermGroup.prepend(IndexTermGroupExtension)
   else
     println("Note: Could not apply customization to PDF index sorting")
   end
