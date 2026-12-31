@@ -156,7 +156,7 @@ vkGetFrameBufferTilePropertiesQCOM(device, framebuffer, &propertyCount, qcomProp
 
 // Convert VkTilePropertiesQCOM to XrTilePropertiesMETA
 std::vector<XrTilePropertiesMETA> xrProperties(propertyCount, {
-  .type = XR_TYPE_TILE_PROPERTIES_META;
+  .type = XR_TYPE_TILE_PROPERTIES_META,
 });
 for (uint32_t i = 0; i < propertyCount; ++i) {
   xrProperties[i].tileDimensions.width = qcomProperties[i].tileSize.width;
