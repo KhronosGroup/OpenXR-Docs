@@ -351,9 +351,17 @@ extension.
   // Set dpad binding modifiers
   XrInteractionProfileDpadBindingEXT xrDpadModification {
     .type = XR_TYPE_INTERACTION_PROFILE_DPAD_BINDING_EXT,
+    .binding = pathThumbstick,
+    .actionSet = xrActionSet_Main,
+
     // A gap between these next two members creates hysteresis, to avoid rapid toggling
     .forceThreshold = 0.8f,
     .forceThresholdReleased = 0.2f,
+    .centerRegion = 0.25f,
+
+    // At zero, even an exact cardinal direction won't activate the dpad
+    // Use wedgeAngle > π/2 to allow adjacent directions to overlap as per spec
+    .wedgeAngle = 2.0f,
   };
 
   // Add dpad binding modifiers to binding modifications vector
