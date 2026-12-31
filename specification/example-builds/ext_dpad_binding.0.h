@@ -5,5 +5,6 @@
 */
 
 XrInstance instance; // previously initialized
+XrActionSet xrActionSet_Main; // previously initialized
 XrAction xrAction_Teleport; // previously initialized
 XrAction xrAction_Menu; // previously initialized
